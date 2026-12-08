@@ -6,7 +6,7 @@
 <title>示範模式｜電化學互動實驗室</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-<style>#tabs a{cursor:pointer}#tabs a.on{font-weight:900;text-decoration:underline}iframe.lab{width:100%;border:0;display:block;min-height:100vh}</style>
+<style>#tabs a{cursor:pointer}#tabs a.on{font-weight:900;text-decoration:underline}iframe.lab{width:100%;border:0;display:block;height:100vh;height:100dvh}</style>
 </head>
 <body>
 <header>
@@ -17,8 +17,8 @@
 <main><iframe id="f" class="lab" src="namelab.html?demo=1" title="實驗室"></iframe></main>
 <script>
 const f=document.getElementById("f");
-document.getElementById("tabs").onclick=e=>{const a=e.target.closest("[data-s]");if(!a)return;document.querySelectorAll("#tabs a").forEach(x=>x.classList.toggle("on",x===a));f.style.height="";f.src=a.dataset.s+"?demo=1";scrollTo(0,0);};
-addEventListener("message",e=>{const d=e.data||{};if(e.source!==f.contentWindow)return;if(d.type==="echem-height"&&d.h)f.style.height=d.h+"px";if(d.type==="echem-top")scrollTo({top:f.offsetTop,behavior:"smooth"});});
+document.getElementById("tabs").onclick=e=>{const a=e.target.closest("[data-s]");if(!a)return;document.querySelectorAll("#tabs a").forEach(x=>x.classList.toggle("on",x===a));f.src=a.dataset.s+"?demo=1";scrollTo(0,0);};
+addEventListener("message",e=>{const d=e.data||{};if(e.source!==f.contentWindow)return;if(d.type==="echem-top")scrollTo({top:f.offsetTop,behavior:"smooth"});});
 </script>
 </body>
 </html>
