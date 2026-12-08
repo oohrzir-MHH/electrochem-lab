@@ -345,6 +345,9 @@ const ANIM={raf:0,t0:0,id:null,get:null,last:0,cycles:0,sound:false};
 const NOTES=[["C4",1],["C4",1],["G4",1],["G4",1],["A4",1],["A4",1],["G4",2],["F4",1],["F4",1],["E4",1],["E4",1],["D4",1],["D4",1],["C4",2]];
 const FQ={C4:261.63,D4:293.66,E4:329.63,F4:349.23,G4:392.0,A4:440.0};
 const SND={ctx:null,muted:false,i:0};
+// 瀏覽器規定：聲音必須在使用者點擊當下「解鎖」；動畫裡才建立會被靜音
+function sndUnlock(){try{SND.ctx=SND.ctx||new (window.AudioContext||window.webkitAudioContext)();const c=SND.ctx;if(c.state!=="running")c.resume();const b=c.createBuffer(1,1,22050),s=c.createBufferSource();s.buffer=b;s.connect(c.destination);s.start(0);}catch(e){}}
+["pointerdown","touchend","keydown","click"].forEach(t=>addEventListener(t,sndUnlock,{capture:true,passive:true}));
 function note(){if(SND.muted)return;try{SND.ctx=SND.ctx||new (window.AudioContext||window.webkitAudioContext)();const c=SND.ctx;c.resume&&c.resume();
  const [n,b]=NOTES[SND.i%NOTES.length];SND.i++;const len=.5*b,o=c.createOscillator(),v=c.createGain();o.type="triangle";o.frequency.value=FQ[n];
  v.gain.setValueAtTime(0,c.currentTime);v.gain.linearRampToValueAtTime(.05,c.currentTime+.04);v.gain.exponentialRampToValueAtTime(.001,c.currentTime+len);o.connect(v).connect(c.destination);o.start();o.stop(c.currentTime+len+.05);}catch(e){}}
