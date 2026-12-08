@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>老師管理頁｜電化學互動實驗室</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<h1>老師管理頁</h1>
+<p class="sub" id="who">用 Google 帳號登入；你只會看到自己建立的教室。</p>
+</header>
+<main>
+<section id="login" class="card">
+<button class="btn cu" id="gin">用 Google 帳號登入</button>
+<p id="lmsg" class="note"></p>
+</section>
+
+<section id="app" class="hide">
+<div class="grid">
+<div class="card">
+<h2>我的教室</h2>
+<div id="rooms" class="chips"></div>
+<p class="note">同一位老師帶幾個班，就建幾間教室；每間教室有自己的代碼。</p>
+</div>
+<div class="card">
+<h2>建立新教室</h2>
+<label class="f" for="school">學校</label><input type="text" id="school">
+<label class="f" for="year">學年度</label><input type="text" id="year" placeholder="例如 115">
+<label class="f" for="cls">班級</label><input type="text" id="cls" placeholder="例如 101">
+<div class="row"><button class="btn" id="mk">建立並產生教室代碼</button><button class="btn alt" id="out">登出</button></div>
+<p id="mkmsg" class="note"></p>
+</div>
+</div>
+
+<div id="board" class="hide">
+<div class="card">
+<h2 id="rTitle"></h2>
+<p>教室代碼：<span class="big" id="rCode"></span>　<span class="note">請學生到學生頁輸入這組代碼。</span></p>
+<p id="rSum"></p>
+<div class="row"><button class="btn cu" id="csv">下載全班作答（Excel 可開的 CSV）</button></div>
+<p class="note">圖例：<span class="tag" style="background:var(--okS)">1</span> 第 1 次答對　<span class="tag" style="background:var(--cuS)">2</span> 看提示後答對　<span class="tag" style="background:var(--znS)">✕</span> 公布答案　<span class="tag">…</span> 作答中　空白＝未作答</p>
+</div>
+<div class="card"><h2>每一題的結果（即時更新）</h2><div id="stats"></div></div>
+<div class="card"><h2>每位學生</h2><p class="note">點姓名可以開啟該生的學習歷程並下載 PDF。</p><div class="scroll"><table id="grid"></table></div></div>
+</div>
+</section>
+</main>
+<script type="module" src="teacher.js"></script>
+</body>
+</html>

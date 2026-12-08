@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>相對電位實驗室</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 物理實驗記錄本：先量、再找規律、最後才命名
+   IDEA: 一本分站的實驗紀錄，每站有儀器、數據表與一個要你自己下的定義
+   PICTURE: 每站一個可操作的儀器圖（電場中的點、搬電荷、電池與電表、充放電切換）
+   COLOUR and TYPE: 白底深墨；正電荷紅、負電荷藍、銅橘、鋅灰藍；Noto Sans TC
+   LAYOUT: 上方站別切換；每站左儀器、右數據表；下方提問卡 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#191c1f,#eef0f2);--mute:light-dark(#5b6168,#a7aeb5);--line:light-dark(#dfe2e5,#343a40);--cu:light-dark(#b45a2a,#e58b55);--cuS:light-dark(#fbeee6,#3a2619);--zn:light-dark(#3f6a86,#86b6d4);--znS:light-dark(#e8f0f5,#1b2b36);--pos:light-dark(#d62839,#ff6b6b);--neg:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#2e6b3f,#7fd197);--okS:light-dark(#e6f3ea,#17301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1180px;margin:auto;padding:16px max(4vw,14px) 0}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 4px;font-weight:900}
+h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:10px 0 6px}
+.sub,.note{color:var(--mute)}.note{font-size:14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0;border-bottom:2px solid var(--line)}
+nav button{min-height:44px;padding:8px 12px;border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--mute);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin:14px 0}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{min-height:44px;min-width:56px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--cu);color:#fff;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th{background:var(--znS);text-align:right}td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.q{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.opts{display:grid;gap:6px;margin:8px 0}
+.opt{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.opt.no{opacity:.45;text-decoration:line-through}.opt.yes{border-color:var(--ok);background:var(--okS)}
+.fb{border-radius:10px;padding:8px 12px;margin-top:8px}.fb p{margin:4px 0 0}.fb.hint{background:var(--cuS);border-left:4px solid var(--cu)}.fb.ok{background:var(--okS);border-left:4px solid var(--ok)}.fb.bad{background:var(--znS);border-left:4px solid var(--zn)}
+.def{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin-top:10px}.def b{font-size:17px}
+details{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}summary{cursor:pointer;font-weight:700;color:var(--zn)}
+.lock{color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.labels{display:flex;gap:6px;flex-wrap:wrap}.lab{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px dashed var(--ink);background:var(--card);color:var(--ink);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}.lab.sel{background:var(--ink);color:var(--bg)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:70px;cursor:pointer}.drop span{display:inline-block;margin:4px 4px 0 0;padding:2px 8px;border-radius:8px;background:var(--okS);font-weight:700}
+.hide{display:none!important}
+.fillq{line-height:2.4}.blank{font:16px "Noto Sans TC",sans-serif;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin:0 4px;min-height:40px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.on small{color:var(--bg)}
+@media(min-width:821px){.stick{position:sticky;top:8px;align-self:start}}
+@media(max-width:820px){.stick{position:sticky;top:0;z-index:5;max-height:46vh;overflow:auto;box-shadow:0 6px 12px rgba(0,0,0,.12)}.stick .fig{min-height:26vh!important}.stick .chip{min-height:34px;padding:2px 10px;font-size:14px}}
+select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;margin-top:4px}
+:focus-visible{outline:3px solid var(--zn);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>相對電位實驗室</h1>
+<p class="sub">國中依「活性」排金屬，高中依「電位」排金屬。兩種排法一樣嗎？</p>
+<nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<script>
+{
+const ULX=a=>`<ul style="margin:4px 0;padding-left:20px">${a.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`;
+const fx=x=>{x=String(x??"");if(x.includes("<li")||x.includes("<ul"))return x;const p=x.split(/(?<=[。！？])/).map(t=>t.trim()).filter(Boolean);return p.length>=3?ULX(p):x;};
+const $=id=>document.getElementById(id);
+const f2=(v,d=2)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let SEQ=0,cur=0;const qhash=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return "r"+h.toString(36);};
+function report(meta,stem,extra,attempts,result){try{if(window.parent!==window)window.parent.postMessage({type:"echem-record",page:"lab",stt:(typeof ST!=="undefined"&&ST[meta.st]?ST[meta.st].t:""),qid:meta.id,ord:meta.ord,st:meta.st,stem,...extra,attempts,result},"*");}catch(e){}}
+const mkmeta=t=>({id:qhash(t),ord:cur*100+(++SEQ),st:cur});
+
+// ---------- 選擇題：判斷事實 ----------
+function quiz(el,q,onDone){
+ let wrong=0,done=false;const meta=mkmeta(q.q),att=[];
+ const ord=q.o.map((_,i)=>i).sort((a,b)=>((a*5+q.o.length)%7)-((b*5+q.o.length)%7));
+ el.innerHTML=`<div class="q"><p><b>${q.q}</b></p><div class="opts">${ord.map(i=>`<button class="opt" data-o="${i}">${q.o[i]}</button>`).join("")}</div><div class="f"></div></div>`;
+ el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
+  if(done)return;const i=+b.dataset.o,f=el.querySelector(".f");att.push({c:i,ok:i===q.a,at:Date.now()});
+  if(i===q.a){done=true;b.classList.add("yes");report(meta,q.q,{opts:q.o,a:q.a,x:q.x},att,wrong?"second":"first");f.innerHTML=`<div class="fb ok"><b>${wrong?"對了！":"一次就想通！"}</b><div>${fx(q.x)}</div></div>`;}
+  else{wrong++;b.classList.add("no");b.disabled=true;
+   if(wrong>=2){done=true;report(meta,q.q,{opts:q.o,a:q.a,x:q.x},att,"revealed");el.querySelector(`[data-o="${q.a}"]`).classList.add("yes");f.innerHTML=`<div class="fb bad"><b>答案是「${q.o[q.a]}」</b><div>${fx(q.x)}</div></div>`;}
+   else{report(meta,q.q,{opts:q.o,a:q.a,x:q.x},att,null);f.innerHTML=`<div class="fb hint"><b>還差一點。提示：</b><p>${q.h}</p></div>`;}}
+  if(done){el.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);onDone&&onDone();}
+ });
+}
+// ---------- 鷹架填空：解釋原因（關鍵字判對；答錯 1 次給詞庫，2 次公布答案） ----------
+// spec: {q:"…{0}…{1}…", b:[{k:["關鍵字",…],bank:["選項",…],ans:"標準答案"} 或 {num:1.56,tol:0.02,ans:"1.56"}], h, x}
+const norm=s=>String(s||"").replace(/\s|　/g,"").replace(/[，。、．.]/g,"").toLowerCase();
+function fill(el,sp,onDone){
+ let wrong=0,done=false;const meta=mkmeta(sp.q),att=[];
+ const parts=sp.q.split(/(\{\d\})/);
+ el.innerHTML=`<div class="q"><p class="fillq">${parts.map(p=>{const m=p.match(/^\{(\d)\}$/);if(!m)return esc(p);const b=sp.b[+m[1]];return `<input type="text" class="blank" data-b="${m[1]}" inputmode="${b.num!=null?"decimal":"text"}" aria-label="第 ${+m[1]+1} 個空格" style="width:${b.num!=null?"6em":"7em"}">`;}).join("")}</p>
+ <div class="bank"></div><div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-send>送出</button></div><div class="f"></div></div>`;
+ const ok=(b,v)=>{if(b.num!=null){const x=parseFloat(String(v).replace("−","-").replace("＋","+"));return !isNaN(x)&&Math.abs(x-b.num)<=(b.tol??0.02);}const n=norm(v);return n.length>0&&b.k.some(k=>n.includes(norm(k)));};
+ el.querySelector("[data-send]").onclick=()=>{
+  if(done)return;const ins=[...el.querySelectorAll(".blank")];const vals=ins.map(i=>i.value);
+  if(vals.some(v=>!String(v).trim())){el.querySelector(".f").innerHTML=`<div class="fb hint"><p>每一格都要填。</p></div>`;return;}
+  const res=ins.map((inp,i)=>ok(sp.b[+inp.dataset.b],vals[i]));const all=res.every(Boolean);
+  att.push({v:vals,ok:all,at:Date.now()});
+  ins.forEach((inp,i)=>{inp.style.borderColor=res[i]?"var(--ok)":"var(--red,#c0262d)";});
+  const f=el.querySelector(".f");
+  if(all){done=true;report(meta,sp.q,{kind:"fill",x:sp.x},att,wrong?"second":"first");f.innerHTML=`<div class="fb ok"><b>${wrong?"對了！":"一次就想通！"}</b><div>${fx(sp.x)}</div></div>`;}
+  else{wrong++;
+   if(wrong>=2){done=true;report(meta,sp.q,{kind:"fill",x:sp.x},att,"revealed");ins.forEach(inp=>{const b=sp.b[+inp.dataset.b];if(!ok(b,inp.value)){inp.value=b.ans;inp.style.borderColor="var(--zn)";}});
+    f.innerHTML=`<div class="fb bad"><b>參考答案已填入（藍框）。</b><div>${fx(sp.x)}</div></div>`;}
+   else{report(meta,sp.q,{kind:"fill",x:sp.x},att,null);
+    el.querySelector(".bank").innerHTML=sp.b.some(b=>b.bank)?`<p class="note" style="margin:6px 0 2px"><b>詞庫</b>（點一下，填入那一格）</p>`+sp.b.map((b,i)=>b.bank?`<p class="note" style="margin:6px 0 2px">第 ${i+1} 格：</p><div class="chips">${b.bank.map(w=>`<button class="chip" data-w="${i}" data-t="${esc(w)}">${esc(w)}</button>`).join("")}</div>`:"").join(""):"";
+    el.querySelectorAll("[data-w]").forEach(c=>c.onclick=()=>{const inp=el.querySelector(`.blank[data-b="${c.dataset.w}"]`);if(inp){inp.value=c.dataset.t;inp.style.borderColor="";}});
+    f.innerHTML=`<div class="fb hint"><b>還差一點（紅框的空格）。提示：</b><p>${sp.h}</p></div>`;}}
+  if(done){ins.forEach(i=>i.disabled=true);el.querySelector("[data-send]").disabled=true;el.querySelectorAll("[data-w]").forEach(c=>c.disabled=true);onDone&&onDone();}
+ };
+}
+const chain=(host,steps)=>{let i=0;const nx=()=>{if(i>=steps.length)return;const s=steps[i++];const d=document.createElement("div");host.appendChild(d);
+ if(s.html){d.innerHTML=s.html;s.after&&s.after(d,nx);if(!s.wait)nx();}else if(s.o)quiz(d,s,nx);else fill(d,s,nx);};nx();};
+const def=(t,p)=>`<div class="def"><b>${t}</b><div>${fx(p)}</div></div>`;
+
+// ---------- 金屬資料 ----------
+const E={Li:-3.04,K:-2.93,Ca:-2.87,Na:-2.71,Mg:-2.37,Al:-1.66,Mn:-1.18,Zn:-0.76,Cr:-0.74,Fe:-0.44,Cd:-0.40,Co:-0.28,Ni:-0.25,Sn:-0.14,Pb:-0.13,H:0,Cu:0.34,Ag:0.80,Hg:0.85,Pt:1.18,Au:1.50};
+const NM={Li:"鋰",K:"鉀",Ca:"鈣",Na:"鈉",Mg:"鎂",Al:"鋁",Mn:"錳",Zn:"鋅",Cr:"鉻",Fe:"鐵",Cd:"鎘",Co:"鈷",Ni:"鎳",Sn:"錫",Pb:"鉛",H:"氫",Cu:"銅",Ag:"銀",Hg:"汞",Pt:"鉑",Au:"金",C:"碳"};
+const JH=["K","Na","Ca","Mg","Al","C","Zn","Fe","Sn","Pb","H","Cu","Hg","Ag","Pt","Au"];
+const SH=["Li","K","Ca","Na","Mg","Al","Zn","Fe","Sn","Pb","H","Cu","Ag","Hg","Pt","Au"];
+const DIFF=new Set(["Na","Ca","Hg","Ag","C","Li"]);
+
+// ---------- 共用：數位電表示意圖 ----------
+function meterSvg(s,bk,rd,txt){if(!s)return;const W=s.clientWidth||420,H=s.clientHeight||200,bw=Math.min(110,W*.26),y0=H*.5,bh=H*.4,xL=W*.08,xR=W-W*.08-bw,lx=xL+bw/2,rx=xR+bw/2,mid=W/2,ym=H*.16;
+ const col={Zn:"#8aa1b1",Cu:"#c98a5a",Ag:"#c0c6cc"};
+ s.innerHTML=`<rect x="${xL}" y="${y0}" width="${bw}" height="${bh}" rx="8" fill="var(--zn)" opacity=".12" stroke="var(--mute)"/><rect x="${xR}" y="${y0}" width="${bw}" height="${bh}" rx="8" fill="var(--cu)" opacity=".12" stroke="var(--mute)"/>
+ <path d="M ${xL+bw*.8} ${y0+bh*.5} V ${y0-10} H ${xR+bw*.2} V ${y0+bh*.5}" fill="none" stroke="var(--mute)" stroke-width="10" opacity=".25"/>
+ <rect x="${lx-8}" y="${y0-24}" width="16" height="${bh*.8+24}" fill="${col[bk]||"#999"}" stroke="var(--ink)"/><rect x="${rx-8}" y="${y0-24}" width="16" height="${bh*.8+24}" fill="${col[rd]||"#999"}" stroke="var(--ink)"/>
+ <text x="${lx}" y="${y0+bh+16}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${bk||"?"}</text><text x="${rx}" y="${y0+bh+16}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${rd||"?"}</text>
+ <path d="M ${lx} ${y0-24} V ${ym} H ${mid-44}" fill="none" stroke="#222" stroke-width="3"/><path d="M ${mid+44} ${ym} H ${rx} V ${y0-24}" fill="none" stroke="var(--pos)" stroke-width="3"/>
+ <rect x="${mid-44}" y="${ym-18}" width="88" height="36" rx="7" fill="#1f2937"/><text x="${mid}" y="${ym+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#a7f3d0" font-family="ui-monospace,monospace">${txt||"— V"}</text>
+ <text x="${(lx+mid-44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">黑（零點）</text><text x="${(rx+mid+44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pos)">紅</text>`;}
+const close=(sum,next)=>({html:`<div class="def" style="border-color:var(--cu)"><b>本站小結</b><div>${fx(sum)}</div>${next?`<p><b>下一站：</b>${next}</p>`:""}</div>`});
+
+const ST=[];
+// ---------- 第 1 站：兩種順序 ----------
+ST.push({t:"① 兩種順序",render(m){
+ const pick=new Set();let tries=0,ok=false;
+ m.innerHTML=`<div class="card"><h2>國中依「活性」排，高中依「電位」排：兩種排法一樣嗎？</h2>
+ <p>名詞實驗室學過：電位越低（越負）的電極，越容易放出電子。高中把金屬依<b>標準還原電位</b>由負到正排列；國中則依<b>活性</b>（和氧反應的難易）由大到小排列。</p>
+ <p><b>任務：</b>找出兩種元素，點一下做記號（兩邊同一個元素會一起標記）：<br>① 和相鄰元素的<b>前後順序對調</b>的；② <b>只出現在其中一張表</b>的。</p></div>
+ <div class="card"><div class="scroll"><table id="cmp1" style="font-size:15px"></table></div>
+ <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn" id="done1">我圈好了</button><button class="btn alt" id="clr1">清除重圈</button></div><div id="fb1"></div></div>
+ <div class="card"><div id="flow1"></div></div>`;
+ const cell=s=>s?`<button class="chip ${pick.has(s)?"on":""}" data-s="${s}" style="width:100%;text-align:left;${ok&&DIFF.has(s)?"background:var(--cuS);border-color:var(--cu);color:var(--ink)":""}">${s} ${NM[s]}${E[s]!=null&&SH.includes(s)?"":""}</button>`:"";
+ const draw=()=>{const n=Math.max(JH.length,SH.length);let h=`<tr><th style="width:3em">名次</th><th>國中：活性（大 → 小）</th><th>高中：電位（負 → 正）</th></tr>`;
+  for(let i=0;i<n;i++)h+=`<tr><td>${i+1}</td><td>${cell(JH[i])}</td><td>${SH[i]?cell(SH[i]).replace("</button>",`<small style="display:inline;margin-left:6px;color:inherit;opacity:.75">${f2(E[SH[i]])} V</small></button>`):""}</td></tr>`;
+  $("cmp1").innerHTML=h;};
+ $("cmp1").onclick=e=>{const b=e.target.closest("[data-s]");if(!b||ok)return;const s=b.dataset.s;pick.has(s)?pick.delete(s):pick.add(s);draw();};
+ $("clr1").onclick=()=>{if(ok)return;pick.clear();$("fb1").innerHTML="";draw();};
+ $("done1").onclick=()=>{if(ok)return;tries++;const hits=[...pick].filter(s=>DIFF.has(s)),extra=[...pick].filter(s=>!DIFF.has(s)),miss=DIFF.size-hits.length;
+  if((miss===0&&extra.length===0)||tries>=3){ok=true;draw();$("fb1").innerHTML=`<div class="fb ${miss===0&&extra.length===0?"ok":"bad"}"><b>${miss===0&&extra.length===0?"全部找到了！":"參考答案已標示（橘色）。"}</b><p>前後順序對調：<b>Na 和 Ca</b>（國中 Na 在前，電位卻是 Ca 比較負）、<b>Hg 和 Ag</b>。只出現在一張表：<b>Li</b>（高中才有，而且排第一）、<b>C</b>（國中的表才有；碳不是金屬，不在這張金屬電位表上）。</p></div>`;go();return;}
+  let t=`<div class="fb hint"><b>還沒完成。</b><p>`;
+  if(miss>0)t+=`需要找的元素還差 ${miss} 個。`;
+  if(extra.length)t+=`多選了：${extra.map(s=>s+" "+NM[s]).join("、")}。它和相鄰元素的前後順序其實沒有對調${extra.includes("K")?"（K 在高中表往後一格，是因為前面多了 Li）":""}。`;
+  t+=` 提示：一格一格往下對照兩邊相鄰的元素，也要注意只出現在一邊的元素。</p></div>`;$("fb1").innerHTML=t;};
+ const go=()=>chain($("flow1"),[
+  {q:"鈉碰到水會劇烈反應、甚至起火；鈣和水反應溫和得多。可是電位表上，鈣（−2.87 V）比鈉（−2.71 V）更負。從這兩件事來看，下列哪一個說法最合理？",
+   o:["兩種順序比較的是不同的東西","電位表的數據量錯了","國中的活性表寫錯了","鈣其實比鈉更容易和水反應"],a:0,
+   h:"兩張表都是實驗量出來的，都沒有錯。那麼它們各自「比較」的，會不會不是同一件事？",
+   x:"兩張表都沒有錯，只是比較的東西不一樣。下一題請你說說看，各自比的是什麼。"},
+  {q:"國中的活性順序，比較的是反應進行的{0}；高中的電位順序，比較的是反應中每 1 庫侖電荷（每個電子）伴隨的{1}。",
+   b:[{k:["速率","快慢","速度","劇烈","快"],bank:["快慢（速率）","能量","溫度","顏色"],ans:"快慢（速率）"},{k:["能量","能","電位能","放熱"],bank:["能量","快慢（速率）","質量","體積"],ans:"能量"}],
+   h:"「鈉和水反應很劇烈」描述的是反應「多快」；電位的單位 V ＝ J/C，是每 1 C 電荷的什麼？",
+   x:"活性看反應的快慢（速率）；電位看每 1 C 電荷伴隨的能量，不是整個反應的總能量（總能量會隨反應量改變，每單位電荷的能量不會）。能量大的反應，不一定反應得快。"},
+  {html:`<h3 style="margin-top:14px">先寫下你的想法（不評分）</h3><p>國中已經有活性順序了，高中為什麼還要用電位來排？兩種排法各有什麼用處？先寫下你現在的想法，最後一站會回來看。</p><textarea id="pred" rows="3" style="width:100%;font:16px 'Noto Sans TC',sans-serif;border-radius:10px;border:1.5px solid var(--line);padding:8px;background:var(--card);color:var(--ink)"></textarea><div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="savePred">記下我的想法</button><span class="note" id="predOk"></span></div>`,wait:1,
+   after:(d,nx)=>{$("savePred").onclick=()=>{const v=$("pred").value.trim();if(!v){$("predOk").textContent="先寫一點想法。";return;}try{localStorage.setItem("lab_pred",v);}catch(e){}window.LAB_PRED=v;report(mkmeta("預測：為什麼高中要用電位"),"預測：為什麼高中要用電位",{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$("predOk").textContent="已記下。";$("savePred").disabled=true;nx();};}},
+  close("兩種順序都沒錯：活性比的是反應的快慢，電位比的是每單位電荷伴隨的能量。","電位是可以用電表量的數字。先量量看幾組電池，看看這些數字有什麼性質。")
+ ]);
+ draw();
+}});
+
+// ---------- 第 2 站：量兩組，推第三組 ----------
+ST.push({t:"② 量兩組，推第三組",render(m){
+ const P=["Zn","Cu","Ag"];let a=null,b=null;const got={};let predicted=false,stage=0;
+ m.innerHTML=`<div class="card"><h2>先複習：數位電表怎麼讀（名詞實驗室第 ⑤ 站）</h2><div class="fig" style="min-height:200px"><svg id="rev2" role="img" aria-label="數位電表接在鋅片與銅片之間的示意圖"></svg></div>
+ <p>黑接頭接的那一端當<b>零點</b>，讀數 ＝ <b>紅端電位 − 黑端電位</b>。上圖黑接鋅、紅接銅，讀數 ＋1.10 V，表示<b>銅比鋅高 1.10 V</b>。接反時讀數變成 −1.10 V，說的是同一件事。</p></div>
+ <div class="grid"><div class="card stick"><h2>量三種金屬兩兩配成的電池</h2><p class="note">先點的金屬接<b>黑</b>接頭（零點），後點的接<b>紅</b>接頭。</p>
+ <div class="chips" id="p2">${P.map(s=>`<button class="chip" data-s="${s}">${s}<small>${NM[s]}</small></button>`).join("")}</div>
+ <div class="fig" style="min-height:190px"><svg id="live2" role="img" aria-label="目前的接法與讀數"></svg></div>
+ <div class="scroll"><table id="t2"></table></div><p class="note" id="n2"></p></div>
+ <div class="card"><div id="flow2"><p class="note">任務：先量 Zn 和 Cu、Cu 和 Ag 這兩組（接法自己決定）。</p></div></div></div>`;
+ setTimeout(()=>meterSvg($("rev2"),"Zn","Cu","+1.10 V"),0);
+ const key=(x,y)=>[x,y].sort().join("–");
+ const tab=()=>{$("t2").innerHTML=`<tr><th>黑（零點）</th><th>紅</th><th>讀數</th></tr>`+Object.values(got).map(g=>`<tr><td>${g.b}</td><td>${g.r}</td><td>${f2(g.v)} V</td></tr>`).join("");};
+ const live=()=>meterSvg($("live2"),a,b,b?f2(+(E[b]-E[a]).toFixed(2))+" V":"— V");
+ $("p2").onclick=e=>{const c=e.target.closest("[data-s]");if(!c)return;const s=c.dataset.s;
+  if(a===null||b!==null){a=s;b=null;$("n2").textContent=`黑接頭接 ${s}，再點另一種金屬接紅接頭。`;}
+  else if(s!==a){const k=key(a,s);if(k==="Ag–Zn"&&!predicted){$("n2").textContent="Zn 和 Ag 這一組先別量：請先回答預測題。";a=null;}
+   else{b=s;const v=+(E[b]-E[a]).toFixed(2);got[k+a]={b:a,r:b,v};$("n2").textContent=`黑接 ${a}、紅接 ${b}。`;tab();check();}}
+  $("p2").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.s===a||x.dataset.s===b));live();};
+ const has=k=>Object.keys(got).some(g=>g.startsWith(k));
+ const check=()=>{if(stage===0&&has("Cu–Zn")&&has("Ag–Cu")){stage=1;startPred();}if(stage===2&&has("Ag–Zn")){stage=3;afterMeasure();}};
+ const flow=$("flow2");
+ function startPred(){flow.innerHTML="";chain(flow,[
+  {q:"看你的讀數表（注意黑、紅接在哪一片）。Zn 和 Cu：{0} 的電位較高，差 {1} V。Cu 和 Ag：{2} 的電位較高，差 {3} V。",b:[{k:["Cu","銅"],bank:["Cu","Zn"],ans:"Cu"},{num:1.10,tol:0.02,ans:"1.10"},{k:["Ag","銀"],bank:["Ag","Cu"],ans:"Ag"},{num:0.46,tol:0.02,ans:"0.46"}],
+   h:"讀數 ＝ 紅端 − 黑端。如果你是黑接 Ag、紅接 Cu，讀到 −0.46 V，表示 Cu 比 Ag 低 0.46 V，也就是 Ag 比 Cu 高 0.46 V。",
+   x:"Zn 和 Cu：Cu 較高，差 1.10 V。Cu 和 Ag：Ag 較高，差 0.46 V。"},
+  {q:"還沒量過 Zn 和 Ag 這一組。你預測：{0} 的電位較高，兩者相差 {1} V。",b:[{k:["Ag","銀"],bank:["Ag","Zn"],ans:"Ag"},{num:1.56,tol:0.03,ans:"1.56"}],
+   h:"把三種金屬依電位高低排成一列：Zn 在哪、Cu 在哪、Ag 在哪？兩段差距合起來是多少？",x:"預測 Ag 較高，相差 1.56 V。現在去量 Zn 和 Ag，看看預測對不對。"},
+  {html:`<p class="note">現在可以量 Zn 和 Ag 這一組了。</p>`,after:()=>{predicted=true;stage=2;}}]);}
+ function afterMeasure(){chain(flow,[
+  {html:def("實測：Ag 的電位較高，相差 1.56 V","和預測一致。為什麼兩段電壓可以直接相加？下面從「能量」和「電位」兩個角度來解釋。")},
+  {html:`<p><b>把兩個反應式相加</b></p><p>Zn ＋ Cu²⁺ → Zn²⁺ ＋ Cu　　　（1.10 V）<br>Cu ＋ 2Ag⁺ → Cu²⁺ ＋ 2Ag　　（0.46 V）<br>相加，消去兩邊的 Cu 和 Cu²⁺：<br><b>Zn ＋ 2Ag⁺ → Zn²⁺ ＋ 2Ag</b></p>`},
+  {q:"反應式相加時，兩個反應放出的能量也跟著相加，這是{0}守恆。每個反應的電能 ＝ 電量 × {1}。",
+   b:[{k:["能量"],bank:["能量","質量","電荷","動量"],ans:"能量"},{k:["電壓","電位差","電位"],bank:["電壓","電流","電阻","時間"],ans:"電壓"}],
+   h:"名詞實驗室第 ⑤ 站：1.10 V 和反應的什麼有關？電壓的單位 V ＝ J/C。",
+   x:"反應相加，能量也相加（能量守恆）；電能 ＝ 電量 × 電壓。兩個反應都讓 2 個電子流過，所以 2 × 1.10 ＋ 2 × 0.46 ＝ 2 × 1.56，每個電子的能量就是 1.56。"},
+  {q:"第二個反應寫成 Cu ＋ 2Ag⁺，係數有 2。它的電壓 0.46 V 要乘以 2 嗎？",
+   o:["不用：能量和電量都變 2 倍，相除不變","要：係數是 2，電壓也要變 2 倍","要：銀離子有 2 個，電壓加倍","不用：因為銀不參與反應"],a:0,
+   h:"電壓 ＝ 能量 ÷ 電量。係數變成 2 倍時，能量和電量各變成幾倍？",
+   x:"係數乘 2，放出的能量變 2 倍，流過的電量也變 2 倍，相除之後每 1 C 的能量不變，所以電壓不乘係數。"},
+  {html:`<p style="margin-top:12px"><b>換一個角度：電壓是兩個電極之間的電位差。</b>下圖是三種金屬的電位梯子：從 Zn 到 Ag，可以直接走，也可以先到 Cu 再到 Ag。</p><div class="fig" style="min-height:230px"><svg id="lad" role="img" aria-label="Zn、Cu、Ag 的電位梯子與兩條路徑"></svg></div>`,after:(d)=>{const s=d.querySelector("#lad");const W=s.clientWidth||400,H=s.clientHeight||230,Y=v=>H-24-(H-48)*(v+0.8)/1.7,x0=70;
+    let g=`<line x1="${x0}" y1="${Y(0.9)}" x2="${x0}" y2="${Y(-0.8)}" stroke="var(--ink)" stroke-width="2"/>`;[["Zn",-0.76],["Cu",0.34],["Ag",0.80]].forEach(([n,v])=>g+=`<line x1="${x0-8}" y1="${Y(v)}" x2="${x0+8}" y2="${Y(v)}" stroke="var(--ink)" stroke-width="3"/><text x="${x0-14}" y="${Y(v)+5}" text-anchor="end" font-size="14" font-weight="700" fill="var(--ink)">${n}</text>`);
+    g+=`<defs><marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker></defs>
+    <path d="M ${x0+12} ${Y(-0.76)} C ${x0+60} ${Y(-0.76)}, ${x0+60} ${Y(0.8)}, ${x0+12} ${Y(0.8)}" fill="none" stroke="var(--cu)" stroke-width="3" marker-end="url(#la)"/><text x="${x0+70}" y="${Y(0.05)}" font-size="13" font-weight="700" fill="var(--cu)">直接走：1.56 V</text>
+    <path d="M ${x0+12} ${Y(-0.76)} C ${x0+170} ${Y(-0.76)}, ${x0+170} ${Y(0.34)}, ${x0+12} ${Y(0.34)}" fill="none" stroke="var(--zn)" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#la)"/><path d="M ${x0+12} ${Y(0.34)} C ${x0+120} ${Y(0.34)}, ${x0+120} ${Y(0.8)}, ${x0+12} ${Y(0.8)}" fill="none" stroke="var(--zn)" stroke-width="3" stroke-dasharray="6 4" marker-end="url(#la)"/><text x="${x0+180}" y="${Y(-0.2)}" font-size="13" font-weight="700" fill="var(--zn)">先到 Cu：1.10 V ＋ 0.46 V</text>`;s.innerHTML=g;}},
+  {q:"不管直接從 Zn 走到 Ag，還是先經過 Cu，電位差都一樣。這是因為電力做的功只和{0}有關，和{1}無關。",
+   b:[{k:["起點","終點","位置","起終點","頭尾"],bank:["起點和終點","路徑","電荷種類","時間長短"],ans:"起點和終點"},{k:["路徑","路線","走法","過程","怎麼走"],bank:["路徑","起點和終點","電位","電荷"],ans:"路徑"}],
+   h:"想想名詞實驗室第 ③ 站：把電荷「直線搬」和「繞遠路搬」，電力做的功一樣嗎？",
+   x:"電力是保守力，做的功只看起點和終點、和路徑無關，所以兩個電極之間的電位差是固定的。繞道經過 Cu，就像第 ③ 站的繞遠路：結果一樣。"},
+  {html:def("原理整理：為什麼 1.10 ＋ 0.46 ＝ 1.56","<b>1. 能量守恆</b>：Zn–Cu 和 Cu–Ag 兩個反應相加，就是 Zn–Ag 的反應；能量也跟著相加。三個反應都讓同樣多的電子流過，能量 ÷ 電量 ＝ 電壓，所以電壓也相加：1.10 ＋ 0.46 ＝ 1.56 V。<br><b>2. 電位差與路徑無關</b>：電力是保守力，把電荷從 Zn 搬到 Ag，做的功只看起點和終點；直接走或經過 Cu，電位差都一樣，就像兩段樓梯的高度差相加。<br>兩個角度說的是同一件事：電位是每單位電荷的能量，所以電位差可以像高度差一樣相加。")},
+  {html:`<h3 style="margin-top:14px">挑戰：半反應的電位也能這樣相加嗎？</h3><p>已知（相對於標準氫電極）：<br>Fe³⁺ ＋ e⁻ → Fe²⁺　　E° ＝ ＋0.77 V（1 個電子）<br>Fe²⁺ ＋ 2e⁻ → Fe　　E° ＝ −0.44 V（2 個電子）<br>兩式相加得 Fe³⁺ ＋ 3e⁻ → Fe。它的 E° 是多少？</p>`},
+  {q:"算法一（直接加電位）：0.77 ＋（−0.44）＝ {0} V。",b:[{num:0.33,tol:0.01,ans:"0.33"}],h:"0.77 − 0.44 ＝ ？",x:"直接加電位得到 ＋0.33 V。先記著這個數字。"},
+  {q:"算法二（能量相加）：每個半反應的能量 ∝ 電子數 × 電位。總和 ＝ 1 × 0.77 ＋ 2 ×（−0.44）＝ {0}；再除以總電子數 3，得 E° ＝ {1} V。",b:[{num:-0.11,tol:0.01,ans:"−0.11"},{num:-0.037,tol:0.01,ans:"−0.04"}],
+   h:"2 ×（−0.44）＝ −0.88；0.77 − 0.88 ＝ ？再除以 3。",x:"能量相加得 −0.11，除以 3 得 −0.04 V。查表 Fe³⁺/Fe 的 E° 正是 −0.04 V：算法二對，算法一錯。"},
+  {q:"為什麼半反應不能直接加電位？因為電位是每 1 個{0}的能量；兩個半反應轉移的電子數目{1}，要先乘回電子數，變成總能量再相加。",
+   b:[{k:["電子","e"],bank:["電子","質子","原子","離子"],ans:"電子"},{k:["不同","不一樣","不相等","不等"],bank:["不同","相同","都是 1","都是 3"],ans:"不同"}],
+   h:"第一個半反應轉移 1 個電子，第二個轉移 2 個。電位描述的是「每一個」什麼的能量？",
+   x:"電位是每個電子（每 1 C）的能量。電子數不同時，要先換回總能量再相加。電池電壓可以直接加，是因為它是兩個電極之間的電位差，像高度差一樣可以相加。"},
+  close("電池電壓 ＝ 電位高的那一極 − 電位低的那一極；這個電位差可以直接相加：能量守恆說明反應相加、能量也相加；電位的定義說明電位差和路徑無關。半反應的電位則要用「電子數 × 電位」相加，再除以總電子數。","既然電壓可以相加減，要排出 20 種金屬的順序，最少要量幾次？")
+ ]);}
+ new ResizeObserver(()=>{meterSvg($("rev2"),"Zn","Cu","+1.10 V");live();}).observe(m);
+ live();
+}});
+
+// ---------- 第 3 站：最少量幾次 ----------
+ST.push({t:"③ 最少量幾次",render(m){
+ m.innerHTML=`<div class="card"><h2>任務：20 種金屬，排出電位順序</h2><p>實驗室只給你 <b>25 次</b>測量額度。任兩種金屬配成電池量一次，算一次。先選你的策略，看看結果；可以換策略再試。</p>
+ <div class="chips" id="sg"><button class="chip" data-g="all">兩兩全部都量</button><button class="chip" data-g="chain">排成一條鏈，相鄰兩種量一次</button><button class="chip" data-g="std">固定一種當零點，其他都和它比</button></div></div>
+ <div class="card"><div id="sim"><p class="note">先選一個策略。</p></div><div id="flow3"></div></div>`;
+ let tried=new Set(),asked=false;
+ $("sg").onclick=e=>{const b=e.target.closest("[data-g]");if(!b)return;const g=b.dataset.g;$("sg").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));
+  const sim=$("sim");
+  if(g==="all")sim.innerHTML=def("結果：額度用完了","兩兩全部量需要 C(20,2) ＝ 20 × 19 ÷ 2 ＝ 190 次。25 次只量完 25 組，大部分金屬的順序還排不出來。");
+  if(g==="chain")sim.innerHTML=def("結果：19 次排得出來，但……","鏈上相鄰的兩種各量一次，共 19 次，在額度內。可是每次測量都有一點誤差（假設約 ±0.01 V）。要知道 Li 和 Au 差多少，得把 19 段全部加起來，誤差一路累積（約 ±0.04 V）；只要中間有一段量錯，後面全部跟著錯。");
+  if(g==="std")sim.innerHTML=def("結果：19 次排得出來，而且誤差小","固定一種金屬當零點，其他 19 種各量一次，共 19 次。任兩種金屬的電壓 ＝ 兩者對零點的讀數相減（第 ② 站：電壓可以相加減），每一對只經過兩次測量，誤差不會一路累積。");
+  tried.add(g);
+  if(!asked&&tried.size>=2){asked=true;chain($("flow3"),[
+   {q:"n 種金屬，固定一種當零點，最少要量幾次？",o:["n − 1 次","n 次","n(n − 1) ÷ 2 次","2n 次"],a:0,h:"零點自己不用量，其他每一種量一次。",x:"n − 1 次。20 種金屬只要 19 次。"},
+   close("固定一種金屬當零點，n 種金屬只要量 n − 1 次，而且誤差不會一路累積。","可是每間實驗室選的零點不一樣。大家量出來的數據，要怎麼互相交換？")]);}
+ };
+}});
+
+// ---------- 第 4 站：合併三張表 ----------
+ST.push({t:"④ 合併三張表：標準氫電極",render(m){
+ const LABS=[{n:"A 實驗室",z:"Cu",ms:["Zn","Fe","Ag","Pb"]},{n:"B 實驗室",z:"Zn",ms:["Mg","Cu","Ni","Al"]},{n:"C 實驗室",z:"Mg",ms:["Na","Zn","Al","Ca"]}];
+ const metals=[...new Set(LABS.flatMap(L=>[L.z,...L.ms]))];
+ const val=(L,s)=>(s===L.z||L.ms.includes(s))?+(E[s]-E[L.z]).toFixed(2):null;
+ let zero=null,merged=false,solved=false;
+ m.innerHTML=`<div class="card"><h2>三間實驗室各自量了一些金屬。怎麼把它們合併成一張總表？</h2><p class="note">每間實驗室選的零點不一樣（表頭註明）。</p>
+ <div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(190px,1fr))">${LABS.map(L=>`<div class="card"><b>${L.n}</b><p class="note" style="margin:2px 0">零點：${L.z}（${NM[L.z]}）＝ 0 V</p><table>${[L.z,...L.ms].map(s=>`<tr><td>${s} ${NM[s]}</td><td>${f2(val(L,s))} V</td></tr>`).join("")}</table></div>`).join("")}</div>
+ <div class="row" style="display:flex;gap:8px;margin-top:8px"><button class="btn" id="mg">先直接把三張表併在一起看看</button></div></div>
+ <div class="card"><h3>總表</h3><p class="note" id="mgn">還沒合併。</p><div class="scroll"><table id="mt"></table></div><div id="mfb"></div></div>
+ <div class="card"><div id="flow4"></div></div>`;
+ const draw=()=>{if(!merged){$("mt").innerHTML="";return;}
+  $("mt").innerHTML=`<tr><th>金屬</th>${LABS.map(L=>`<th>${L.n}</th>`).join("")}<th>總表</th></tr>`+metals.map(s=>{
+   const vs=LABS.map(L=>{const v=val(L,s);if(v==null)return null;if(zero==null)return v;const zv=val(L,zero);return zv==null?"x":+(v-zv).toFixed(2);});
+   const nums=vs.filter(v=>v!=null&&v!=="x");const same=nums.length&&nums.every(v=>Math.abs(v-nums[0])<0.005);const bad=vs.includes("x");
+   const tot=nums.length?(same&&!bad?f2(nums[0])+" V":"？"):"—";
+   return `<tr><td><button class="chip ${zero===s?"on":""}" data-z="${s}" style="min-height:36px">${s} ${NM[s]}</button></td>${vs.map(v=>`<td style="${v==="x"?"color:var(--mute)":""}">${v==null?"":v==="x"?"無法換算":f2(v)+" V"}</td>`).join("")}<td style="font-weight:700;${tot==="？"?"color:var(--red,#c0262d)":""}">${tot}</td></tr>`;}).join("");};
+ $("mg").onclick=()=>{merged=true;$("mg").disabled=true;$("mgn").innerHTML=`同一種金屬出現好幾個不同的數字（紅色 ？）。點表格左邊的一個金屬，把它設為<b>三間實驗室共用的零點</b>，看看能不能合併。`;draw();
+  chain($("flow4"),[{q:"Zn 在三張表分別是 −1.10、0.00、＋1.61 V。數字不一樣，代表什麼？",o:["零點不同，不是量錯","有實驗室量錯了","鋅的電位會隨時間改變","三間實驗室的鋅不是同一種金屬"],a:0,
+   h:"名詞實驗室第 ② 站：換零點時，什麼會變、什麼不變？",x:"數字不同是因為零點不同，不是量錯。只要選定同一個零點換算，就能合併。去總表點一個金屬試試看。"}]);};
+ $("mt").onclick=e=>{const b=e.target.closest("[data-z]");if(!b||solved)return;zero=b.dataset.z;draw();
+  const miss=LABS.filter(L=>val(L,zero)==null).map(L=>L.n);
+  if(miss.length){$("mfb").innerHTML=`<div class="fb hint"><b>${zero}（${NM[zero]}）不能當共用零點。</b><p>${miss.join("、")}沒有量 ${zero}，那張表沒辦法直接換算。要選一種「三間實驗室都量過」的金屬。</p></div>`;return;}
+  solved=true;$("mfb").innerHTML=`<div class="fb ok"><b>合併成功！</b><p>以 ${zero} 為共用零點，每張表的每個數字都減掉該表中 ${zero} 的讀數，三張表就對得起來了。換零點只是每個數字加上同一個值，差值不變。</p></div>`;
+  chain($("flow4"),[
+   {q:"剛剛只有 Zn 三間都量過，才能當共用零點。如果全世界每間實驗室都各選各的零點，會發生什麼事？",o:["每次交換數據都要找共同金屬來換算","沒有問題，數字本來就該不同","電位差也會跟著不同","電池會量不準"],a:0,
+    h:"你剛剛換算三張表花了多少工夫？如果是一百間實驗室、每間量的金屬都不同呢？",x:"每次交換數據都要先找共同的金屬來換算，又麻煩又容易出錯。所以化學家約定一個全世界共用的零點。"},
+   {html:def("標準氫電極（SHE）＝ 全世界共用的零點","規定它的電位是 0 V；各種電極和它比出來的電位，叫做標準還原電位 E°。選哪一個當零點是約定。歷史上選氫，是因為它<b>做得出來</b>（在強酸中通入氫氣），而且<b>電位非常穩定</b>：兩個做得好的氫電極互相比較，差不到 10 μV。")},
+   {q:"氫氣本身不導電。氫電極裡，負責讓電子進出、插在溶液中的那一片導體，需要什麼性質？",o:["能導電，而且本身不參與反應","能導電，而且很容易和酸反應","不導電，才不會短路","會慢慢溶解，提供更多電子"],a:0,
+    h:"它只是「電子的通道」。如果它自己也會和酸反應，量到的會是誰的電位？",x:"要能導電，而且本身不參與反應，量到的才是氫的電位，不是這片導體自己的。"},
+   {q:"下列哪一種金屬，最適合放在強酸中當氫電極的導體？",o:["鉑 Pt","鋅 Zn","鐵 Fe","鎂 Mg"],a:0,
+    h:"第 ① 站的電位表：哪些金屬放進酸裡會自己反應、放出氫氣？",x:"鋅、鐵、鎂的電位比氫負，放進酸裡會自己反應。鉑的電位很正，不和酸反應，只負責傳電子；表面再鍍上一層鉑黑，增加表面積，也能催化 2H⁺ ＋ 2e⁻ ⇌ H₂，讓電位很快穩定。"},
+   {html:def("電極上其實是一個平衡","氫電極上同時進行 2H⁺ ＋ 2e⁻ ⇌ H₂；銅電極上同時進行 Cu²⁺ ＋ 2e⁻ ⇌ Cu。電極的電位，反映這個平衡「往右拿電子」的傾向：越容易往右，電位越高。")},
+   {q:"Cu²⁺ ＋ 2e⁻ ⇌ Cu 往右進行時，Cu²⁺ 發生什麼事？",o:["得到電子，被還原","失去電子，被氧化","得到電子，被氧化","失去電子，被還原"],a:0,
+    h:"Cu²⁺ 加上 2 個電子變成 Cu。",x:"Cu²⁺ 得到電子，被還原。往右的傾向越大，電極越容易拿電子，電位越高。"},
+   {q:"如果把 [Cu²⁺] 變大，平衡往哪邊移？銅電極的電位會怎樣？",o:["往右移，電位變高","往左移，電位變高","往右移，電位變低","往左移，電位變低"],a:0,
+    h:"勒沙特列原理：反應物變多，平衡往哪邊移？往右代表拿電子的傾向變大還是變小？",x:"[Cu²⁺] 變大，平衡往右移，拿電子的傾向變大，所以電位變高。溫度、壓力改變也會讓平衡移動，所以電位會隨條件改變。"},
+   {q:"既然條件會改變電位，「標準」電位要規定哪些條件？",o:["濃度、氣體壓力、溫度","只要規定溫度","只要規定電極的大小","只要規定導線的長度"],a:0,
+    h:"上一題是哪些因素會讓平衡移動？",x:"濃度 1 M（嚴格說是活性為 1）、氣體 1 bar（舊課本寫 1 atm）、溫度一般取 25 °C。電極大小不影響電位。"},
+   {html:`<h3 style="margin-top:14px">延伸：鋰的 −3.04 V 是怎麼量出來的？</h3><p>有了共用的零點，還有一個難題：鋰放進水溶液會直接反應，2Li ＋ 2H₂O → 2LiOH ＋ H₂，電極還沒量到讀數就已經消耗掉了。</p>`},
+   {q:"要量鋰的電位，下列哪一種做法可行？",o:["找一個中繼電極，分兩段量再相加","直接把鋰片放進硫酸鋰水溶液裡量","把鋰片包上塑膠膜再放進水裡量","鋰太活潑，電位根本量不出來"],a:0,
+    h:"第 ② 站：Zn 到 Ag 的電壓，可以拆成「Zn 到 Cu」加上「Cu 到 Ag」。能不能找一個中繼站，讓鋰不用直接碰到水？",
+    x:"分段量再相加：鋰汞齊（鋰溶在汞裡）和水反應慢得多，可以當中繼站。第一段在不含水的溶劑中量鋰對鋰汞齊，第二段量鋰汞齊對標準電極，兩段相加就是鋰的電位。1910 年代 Lewis 等人就是用這個方法量出鋰、鈉、鉀的電位。"},
+   {html:def("結論：用標準還原電位算電池電壓",ul(["表上每一條都寫成「得到電子」的方向，所以叫<b>標準還原電位</b>。","電池電壓 ＝ 還原電位高的那條 − 還原電位低的那條。","例：Zn–Cu 電池 ＝ 0.34 −（−0.76）＝ 1.10 V，和你在第 ② 站量到的一樣。"]))},
+   close("各實驗室零點不同，數據就無法直接交換；所以全世界約定標準氫電極為 0 V，並規定濃度、壓力、溫度。像鋰這種不能直接碰水的金屬，可以透過中繼電極分段量再相加，這正是第 ② 站的應用。","回到第 ① 站的問題：國中已經有活性順序，高中為什麼還要用電位？")]);};
+}});
+
+// ---------- 第 5 站：回到最初的問題 ----------
+ST.push({t:"⑤ 回到最初的問題",render(m){
+ let pred="";try{pred=window.LAB_PRED||localStorage.getItem("lab_pred")||"";}catch(e){pred=window.LAB_PRED||"";}
+ m.innerHTML=`<div class="card"><h2>國中已經有活性順序，高中為什麼還要用電位？</h2><div class="def"><b>你在第 ① 站寫的想法</b><p>${pred?esc(pred):"（還沒有寫，可以回第 ① 站寫完再來）"}</p></div><div id="flow6"></div></div>`;
+ chain($("flow6"),[
+  {q:"活性順序比較的是反應的{0}，而且只排得出先後；電位是可以量化的數字，又可以{1}，所以任兩個電極配成電池的電壓，都能從一張表算出來。",
+   b:[{k:["快慢","速率","速度","劇烈"],bank:["快慢","能量","顏色","質量"],ans:"快慢"},{k:["相加","加減","相減","加"],bank:["相加減","相乘","平均","比較"],ans:"相加減"}],
+   h:"回想第 ① 站（活性比的是什麼）和第 ② 站（電位有什麼性質）。",
+   x:"活性比快慢、排先後；電位是數字，可以相加減。一張標準還原電位表，就能算出任兩個電極配成電池的電壓。兩種順序各有用處：想知道反應快不快，看活性；想知道電池電壓多大、每單位電荷能放出多少能量，看電位。"},
+  {html:`<p style="margin-top:10px">對照你在第 ① 站寫的想法：和上面一樣嗎？多想到了什麼、少想到了什麼？</p>`},
+  {q:"手機的鋰離子電池電壓約 3.7 V，比鋅銅電池（1.10 V）高得多。主要原因是什麼？",o:["鋰的電位非常負，和正極材料的電位差很大","電池裡裝了很多鋰金屬片","鋰離子在電池裡跑得特別快","手機電池的體積比較大"],a:0,
+   h:"電池的電壓 ＝ 兩個電極的電位差。鋰在電位表上排在哪裡？",
+   x:"鋰的電位非常負（−3.04 V），和正極材料的電位差大，所以電壓高。要注意：手機用的是鋰離子電池，負極是嵌入鋰的石墨，不是鋰金屬片；電池裡移動的是鋰離子。"},
+  {html:`<h3 style="margin-top:14px">換你提問（不評分）</h3><p>你還想用電位表回答什麼問題？寫下一個你好奇、而且覺得電位表可能幫得上忙的問題。</p><textarea id="ask6" rows="3" style="width:100%;font:16px 'Noto Sans TC',sans-serif;border-radius:10px;border:1.5px solid var(--line);padding:8px;background:var(--card);color:var(--ink)"></textarea><div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="saveAsk">送出我的問題</button><span class="note" id="askOk"></span></div>`,wait:1,
+   after:(d,nx)=>{$("saveAsk").onclick=()=>{const v=$("ask6").value.trim();if(!v){$("askOk").textContent="先寫一個問題。";return;}report(mkmeta("學生提問：還想用電位表回答什麼"),"學生提問：還想用電位表回答什麼",{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$("askOk").textContent="已送出，老師會挑幾個問題在課堂上討論。";$("saveAsk").disabled=true;nx();};}},
+  close("兩種順序各有用處：活性看反應快慢，電位看每單位電荷的能量。電位能量化、能相加減，所以能算出電池電壓，也能解釋鋰電池電壓為什麼高。",null)
+ ]);
+}});
+
+const nav=$("nav"),main=$("main");
+function show(i){cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");main.innerHTML="";const d=document.createElement("div");main.appendChild(d);ST[i].render(d);
+ const f=document.createElement("div");f.className="card";f.style.cssText="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center";
+ f.innerHTML=(i>0?`<button class="btn alt" data-go="${i-1}">← 回到 ${ST[i-1].t}</button>`:"<span></span>")+(i<ST.length-1?`<button class="btn" data-go="${i+1}">完成了，前往 ${ST[i+1].t} →</button>`:`<span class="note">這是最後一站。</span>`);
+ f.onclick=e=>{const b=e.target.closest("[data-go]");if(b){show(+b.dataset.go);scrollTo({top:0,behavior:"smooth"});try{if(window.parent!==window)window.parent.postMessage({type:"echem-top"},"*");}catch(e){}}};main.appendChild(f);}
+nav.onclick=e=>{const b=e.target.closest("[data-i]");if(b)show(+b.dataset.i);};
+show(0);
+try{new ResizeObserver(()=>{if(window.parent!==window)window.parent.postMessage({type:"echem-height",h:document.documentElement.scrollHeight},"*");}).observe(document.body);}catch(e){}
+}
+</script>
+</body>
+</html>

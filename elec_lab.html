@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>電解實驗室</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 物理實驗記錄本：先量、再找規律、最後才命名
+   IDEA: 一本分站的實驗紀錄，每站有儀器、數據表與一個要你自己下的定義
+   PICTURE: 每站一個可操作的儀器圖（電場中的點、搬電荷、電池與電表、充放電切換）
+   COLOUR and TYPE: 白底深墨；正電荷紅、負電荷藍、銅橘、鋅灰藍；Noto Sans TC
+   LAYOUT: 上方站別切換；每站左儀器、右數據表；下方提問卡 */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#191c1f,#eef0f2);--mute:light-dark(#5b6168,#a7aeb5);--line:light-dark(#dfe2e5,#343a40);--cu:light-dark(#b45a2a,#e58b55);--cuS:light-dark(#fbeee6,#3a2619);--zn:light-dark(#3f6a86,#86b6d4);--znS:light-dark(#e8f0f5,#1b2b36);--pos:light-dark(#d62839,#ff6b6b);--neg:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#2e6b3f,#7fd197);--okS:light-dark(#e6f3ea,#17301f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
+header,main{max-width:1180px;margin:auto;padding:16px max(4vw,14px) 0}
+h1{font-size:clamp(26px,5vw,40px);line-height:1.1;margin:0 0 4px;font-weight:900}
+h2{font-size:20px;margin:0 0 6px}h3{font-size:16px;margin:10px 0 6px}
+.sub,.note{color:var(--mute)}.note{font-size:14px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 0;border-bottom:2px solid var(--line)}
+nav button{min-height:44px;padding:8px 12px;border:0;border-radius:8px 8px 0 0;background:transparent;color:var(--mute);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+nav button.on{background:var(--ink);color:var(--bg)}
+.grid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:14px;margin:14px 0}
+@media(max-width:820px){.grid{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.chip{min-height:44px;min-width:56px;padding:6px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn{min-height:44px;padding:8px 16px;border-radius:10px;border:0;background:var(--cu);color:#fff;font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}
+.btn.alt{background:transparent;color:var(--ink);border:1.5px solid var(--ink)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}th{background:var(--znS);text-align:right}td:first-child,th:first-child{text-align:left}
+.scroll{overflow-x:auto}
+.q{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}
+.opts{display:grid;gap:6px;margin:8px 0}
+.opt{min-height:44px;text-align:left;padding:8px 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font:500 16px "Noto Sans TC",sans-serif;cursor:pointer}
+.opt.no{opacity:.45;text-decoration:line-through}.opt.yes{border-color:var(--ok);background:var(--okS)}
+.fb{border-radius:10px;padding:8px 12px;margin-top:8px}.fb p{margin:4px 0 0}.fb.hint{background:var(--cuS);border-left:4px solid var(--cu)}.fb.ok{background:var(--okS);border-left:4px solid var(--ok)}.fb.bad{background:var(--znS);border-left:4px solid var(--zn)}
+.def{border:2px solid var(--ink);border-radius:12px;padding:10px 12px;margin-top:10px}
+.os{background:#fff7ed;border:2px dashed #fb923c;border-radius:16px;padding:8px 12px;margin:10px 0;font-size:15px}.os::before{content:"💭 內心 OS：";font-weight:900;color:#c2410c}.def b{font-size:17px}
+details{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding:8px 12px}summary{cursor:pointer;font-weight:700;color:var(--zn)}
+.lock{color:var(--mute);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:10px}
+.labels{display:flex;gap:6px;flex-wrap:wrap}.lab{min-height:44px;padding:6px 12px;border-radius:10px;border:1.5px dashed var(--ink);background:var(--card);color:var(--ink);font:700 15px "Noto Sans TC",sans-serif;cursor:pointer}.lab.sel{background:var(--ink);color:var(--bg)}
+.drop{border:2px dashed var(--line);border-radius:12px;padding:8px;min-height:70px;cursor:pointer}.drop span{display:inline-block;margin:4px 4px 0 0;padding:2px 8px;border-radius:8px;background:var(--okS);font-weight:700}
+.hide{display:none!important}
+.fillq{line-height:2.4}.blank{font:16px "Noto Sans TC",sans-serif;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin:0 4px;min-height:40px}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.on small{color:var(--bg)}
+@media(min-width:821px){.stick{position:sticky;top:8px;align-self:start}}
+@media(max-width:820px){.figbox{position:sticky;top:0;z-index:5;padding:8px 10px}.figbox h2,.figbox .note{display:none}.figbox .fig{max-height:44vh}}
+select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;margin-top:4px}
+:focus-visible{outline:3px solid var(--zn);outline-offset:2px}
+</style>
+</head>
+<body>
+<header>
+<h1>電解實驗室</h1>
+<p class="sub">手機插上充電器，電池裡發生了什麼事？</p>
+<nav id="nav"></nav>
+</header>
+<main id="main"></main>
+<script>
+{
+const $=id=>document.getElementById(id);
+const f2=(v,d=2)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let SEQ=0,cur=0;const qhash=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return "r"+h.toString(36);};
+function report(meta,stem,extra,attempts,result){try{if(window.parent!==window)window.parent.postMessage({type:"echem-record",page:"elec",stt:(typeof ST!=="undefined"&&ST[meta.st]?ST[meta.st].t:""),qid:meta.id,ord:meta.ord,st:meta.st,stem,...extra,attempts,result},"*");}catch(e){}}
+const mkmeta=t=>({id:qhash(t),ord:cur*100+(++SEQ),st:cur});
+
+// ---------- 選擇題：判斷事實 ----------
+function quiz(el,q,onDone){
+ let wrong=0,done=false;const meta=mkmeta(q.q),att=[];
+ const ord=q.o.map((_,i)=>i).sort((a,b)=>((a*5+q.o.length)%7)-((b*5+q.o.length)%7));
+ el.innerHTML=`<div class="q"><p><b>${q.q}</b></p><div class="opts">${ord.map(i=>`<button class="opt" data-o="${i}">${q.o[i]}</button>`).join("")}</div><div class="f"></div></div>`;
+ el.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>{
+  if(done)return;const i=+b.dataset.o,f=el.querySelector(".f");att.push({c:i,ok:i===q.a,at:Date.now()});
+  if(i===q.a){done=true;b.classList.add("yes");report(meta,q.q,{opts:q.o,a:q.a,x:q.x},att,wrong?"second":"first");f.innerHTML=`<div class="fb ok"><b>${wrong?"對了！":"一次就想通！"}</b><div>${q.x}</div></div>`;}
+  else{wrong++;b.classList.add("no");b.disabled=true;
+   if(wrong>=2){done=true;report(meta,q.q,{opts:q.o,a:q.a,x:q.x},att,"revealed");el.querySelector(`[data-o="${q.a}"]`).classList.add("yes");f.innerHTML=`<div class="fb bad"><b>答案是「${q.o[q.a]}」</b><div>${q.x}</div></div>`;}
+   else{report(meta,q.q,{opts:q.o,a:q.a,x:q.x},att,null);f.innerHTML=`<div class="fb hint"><b>還差一點。提示：</b><p>${q.h}</p></div>`;}}
+  if(done){el.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);onDone&&onDone();}
+ });
+}
+// ---------- 鷹架填空：解釋原因（關鍵字判對；答錯 1 次給詞庫，2 次公布答案） ----------
+// spec: {q:"…{0}…{1}…", b:[{k:["關鍵字",…],bank:["選項",…],ans:"標準答案"} 或 {num:1.56,tol:0.02,ans:"1.56"}], h, x}
+const norm=s=>String(s||"").replace(/\s|　/g,"").replace(/[，。、．.]/g,"").toLowerCase();
+function fill(el,sp,onDone){
+ let wrong=0,done=false;const meta=mkmeta(sp.q),att=[];
+ const parts=sp.q.split(/(\{\d\})/);
+ el.innerHTML=`<div class="q"><p class="fillq">${parts.map(p=>{const m=p.match(/^\{(\d)\}$/);if(!m)return esc(p);const b=sp.b[+m[1]];return `<input type="text" class="blank" data-b="${m[1]}" inputmode="${b.num!=null?"decimal":"text"}" aria-label="第 ${+m[1]+1} 個空格" style="width:${b.num!=null?"6em":"7em"}">`;}).join("")}</p>
+ <div class="bank"></div><div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn" data-send>送出</button></div><div class="f"></div></div>`;
+ const ok=(b,v)=>{if(b.num!=null){const x=parseFloat(String(v).replace("−","-").replace("＋","+"));return !isNaN(x)&&Math.abs(x-b.num)<=(b.tol??0.02);}const n=norm(v);return n.length>0&&b.k.some(k=>n.includes(norm(k)));};
+ el.querySelector("[data-send]").onclick=()=>{
+  if(done)return;const ins=[...el.querySelectorAll(".blank")];const vals=ins.map(i=>i.value);
+  if(vals.some(v=>!String(v).trim())){el.querySelector(".f").innerHTML=`<div class="fb hint"><p>每一格都要填。</p></div>`;return;}
+  const res=ins.map((inp,i)=>ok(sp.b[+inp.dataset.b],vals[i]));const all=res.every(Boolean);
+  att.push({v:vals,ok:all,at:Date.now()});
+  ins.forEach((inp,i)=>{inp.style.borderColor=res[i]?"var(--ok)":"var(--red,#c0262d)";});
+  const f=el.querySelector(".f");
+  if(all){done=true;report(meta,sp.q,{kind:"fill",x:sp.x},att,wrong?"second":"first");f.innerHTML=`<div class="fb ok"><b>${wrong?"對了！":"一次就想通！"}</b><div>${sp.x}</div></div>`;}
+  else{wrong++;
+   if(wrong>=2){done=true;report(meta,sp.q,{kind:"fill",x:sp.x},att,"revealed");ins.forEach(inp=>{const b=sp.b[+inp.dataset.b];if(!ok(b,inp.value)){inp.value=b.ans;inp.style.borderColor="var(--zn)";}});
+    f.innerHTML=`<div class="fb bad"><b>參考答案已填入（藍框）。</b><div>${sp.x}</div></div>`;}
+   else{report(meta,sp.q,{kind:"fill",x:sp.x},att,null);
+    el.querySelector(".bank").innerHTML=sp.b.some(b=>b.bank)?`<p class="note" style="margin:6px 0 2px"><b>詞庫</b>（點一下，填入那一格）</p>`+sp.b.map((b,i)=>b.bank?`<p class="note" style="margin:6px 0 2px">第 ${i+1} 格：</p><div class="chips">${b.bank.map(w=>`<button class="chip" data-w="${i}" data-t="${esc(w)}">${esc(w)}</button>`).join("")}</div>`:"").join(""):"";
+    el.querySelectorAll("[data-w]").forEach(c=>c.onclick=()=>{const inp=el.querySelector(`.blank[data-b="${c.dataset.w}"]`);if(inp){inp.value=c.dataset.t;inp.style.borderColor="";}});
+    f.innerHTML=`<div class="fb hint"><b>還差一點（紅框的空格）。提示：</b><p>${sp.h}</p></div>`;}}
+  if(done){ins.forEach(i=>i.disabled=true);el.querySelector("[data-send]").disabled=true;el.querySelectorAll("[data-w]").forEach(c=>c.disabled=true);onDone&&onDone();}
+ };
+}
+const chain=(host,steps)=>{let i=0;const nx=()=>{if(i>=steps.length)return;const s=steps[i++];const d=document.createElement("div");host.appendChild(d);
+ if(s.html){d.innerHTML=s.html;s.after&&s.after(d,nx);if(!s.wait)nx();}else if(s.o)quiz(d,s,nx);else fill(d,s,nx);};nx();};
+const def=(t,p)=>`<div class="def"><b>${t}</b><div>${p}</div></div>`;
+const ul=a=>`<ul style="margin:4px 0;padding-left:20px">${a.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`;
+
+// ---------- 金屬資料 ----------
+const E={Li:-3.04,K:-2.93,Ca:-2.87,Na:-2.71,Mg:-2.37,Al:-1.66,Mn:-1.18,Zn:-0.76,Cr:-0.74,Fe:-0.44,Cd:-0.40,Co:-0.28,Ni:-0.25,Sn:-0.14,Pb:-0.13,H:0,Cu:0.34,Ag:0.80,Hg:0.85,Pt:1.18,Au:1.50};
+const NM={Li:"鋰",K:"鉀",Ca:"鈣",Na:"鈉",Mg:"鎂",Al:"鋁",Mn:"錳",Zn:"鋅",Cr:"鉻",Fe:"鐵",Cd:"鎘",Co:"鈷",Ni:"鎳",Sn:"錫",Pb:"鉛",H:"氫",Cu:"銅",Ag:"銀",Hg:"汞",Pt:"鉑",Au:"金",C:"碳"};
+const JH=["K","Na","Ca","Mg","Al","C","Zn","Fe","Sn","Pb","H","Cu","Hg","Ag","Pt","Au"];
+const SH=["Li","K","Ca","Na","Mg","Al","Zn","Fe","Sn","Pb","H","Cu","Ag","Hg","Pt","Au"];
+const DIFF=new Set(["Na","Ca","Hg","Ag","C","Li"]);
+
+// ---------- 共用：數位電表示意圖 ----------
+function meterSvg(s,bk,rd,txt){if(!s)return;const W=s.clientWidth||420,H=s.clientHeight||200,bw=Math.min(110,W*.26),y0=H*.5,bh=H*.4,xL=W*.08,xR=W-W*.08-bw,lx=xL+bw/2,rx=xR+bw/2,mid=W/2,ym=H*.16;
+ const col={Zn:"#8aa1b1",Cu:"#c98a5a",Ag:"#c0c6cc"};
+ s.innerHTML=`<rect x="${xL}" y="${y0}" width="${bw}" height="${bh}" rx="8" fill="var(--zn)" opacity=".12" stroke="var(--mute)"/><rect x="${xR}" y="${y0}" width="${bw}" height="${bh}" rx="8" fill="var(--cu)" opacity=".12" stroke="var(--mute)"/>
+ <path d="M ${xL+bw*.8} ${y0+bh*.5} V ${y0-10} H ${xR+bw*.2} V ${y0+bh*.5}" fill="none" stroke="var(--mute)" stroke-width="10" opacity=".25"/>
+ <rect x="${lx-8}" y="${y0-24}" width="16" height="${bh*.8+24}" fill="${col[bk]||"#999"}" stroke="var(--ink)"/><rect x="${rx-8}" y="${y0-24}" width="16" height="${bh*.8+24}" fill="${col[rd]||"#999"}" stroke="var(--ink)"/>
+ <text x="${lx}" y="${y0+bh+16}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${bk||"?"}</text><text x="${rx}" y="${y0+bh+16}" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">${rd||"?"}</text>
+ <path d="M ${lx} ${y0-24} V ${ym} H ${mid-44}" fill="none" stroke="#222" stroke-width="3"/><path d="M ${mid+44} ${ym} H ${rx} V ${y0-24}" fill="none" stroke="var(--pos)" stroke-width="3"/>
+ <rect x="${mid-44}" y="${ym-18}" width="88" height="36" rx="7" fill="#1f2937"/><text x="${mid}" y="${ym+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#a7f3d0" font-family="ui-monospace,monospace">${txt||"— V"}</text>
+ <text x="${(lx+mid-44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">黑（零點）</text><text x="${(rx+mid+44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pos)">紅</text>`;}
+const close=(sum,next)=>({html:`<div class="def" style="border-color:var(--cu)"><b>本站小結</b><p>${sum}</p>${next?`<p><b>下一站：</b>${next}</p>`:""}</div>`});
+
+
+const ST=[];
+// ---------- 化學式：真正的上下標 ----------
+const fm=t=>{let o="",sh=0;t.split(/(_\{[^}]*\}|\^\{[^}]*\})/).forEach(x=>{if(!x)return;const m=x.match(/^([_^])\{(.*)\}$/);
+ if(m){const d=m[1]==="_"?0.35:-0.45;o+=`<tspan dy="${(d-sh).toFixed(2)}em" font-size="72%">${m[2]}</tspan>`;sh=d;}else{o+=`<tspan dy="${(-sh).toFixed(2)}em">${x}</tspan>`;sh=0;}});if(sh)o+=`<tspan dy="${(-sh).toFixed(2)}em">​</tspan>`;return o;};
+const LIC="Li_{x}C_{6}",LCO="Li_{1−x}CoO_{2}";
+
+// ---------- 鋰離子電池示意圖 ----------
+function batt(s){let mode="idle",t0=performance.now(),mt={b:null,r:null};
+ const ion0=[[68,128],[122,128],[95,163],[145,163],[68,198],[122,198],[95,233]],ion1=[[268,128],[328,128],[298,163],[348,163],[268,198],[322,198],[298,233]];
+ const PD=[[30,110],[30,64],[110,64],[290,64],[370,64],[370,110]],PC=[[370,110],[370,64],[290,64],[290,22],[110,22],[110,64],[30,64],[30,110]];
+ const pt=(P,q)=>{const L=[];let T=0;for(let i=0;i<P.length-1;i++){const l=Math.hypot(P[i+1][0]-P[i][0],P[i+1][1]-P[i][1]);L.push(l);T+=l;}let d=q*T;for(let i=0;i<L.length;i++){if(d<=L[i]){const r=d/L[i];return[P[i][0]+(P[i+1][0]-P[i][0])*r,P[i][1]+(P[i+1][1]-P[i][1])*r];}d-=L[i];}return P[P.length-1];};
+ let base=`<rect x="16" y="110" width="20" height="150" fill="#4b5563"/><rect x="364" y="110" width="20" height="150" fill="#4b5563"/>`;
+ for(let k=0;k<5;k++){const y=114+k*35;let z=`M 42 ${y}`;for(let x=42;x<=162;x+=12)z+=` L ${x+6} ${y+(((x-42)/12)%2?-5:5)}`;base+=`<path d="${z}" fill="none" stroke="#374151" stroke-width="2"/>`;}
+ for(let k=0;k<5;k++){const y=110+k*35;base+=`<rect x="243" y="${y}" width="116" height="12" rx="3" fill="#a3c585" stroke="#5b7f3a"/>`;}
+ base+=`<defs><pattern id="sep" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="3" cy="3" r="1.3" fill="#9ca3af"/></pattern></defs><rect x="186" y="110" width="28" height="150" fill="url(#sep)" stroke="#9ca3af"/>
+ <text x="14" y="282" font-size="16" font-weight="700" fill="var(--ink)">${fm(LIC)}</text><text x="14" y="300" font-size="13" fill="var(--ink)">嵌鋰石墨</text>
+ <text x="386" y="282" text-anchor="end" font-size="16" font-weight="700" fill="var(--ink)">${fm(LCO)}</text><text x="386" y="300" text-anchor="end" font-size="13" fill="var(--ink)">鈷氧化物</text>
+ <text x="200" y="280" text-anchor="middle" font-size="13" fill="var(--mute)">隔離膜</text>`;
+ const top=()=>{const on="#374151",off="#cbd5e1";
+  if(mode==="meter"){const X={g:26,c:374},L=v=>v==="g"?"嵌鋰石墨":v==="c"?"鈷氧化物":"？";
+   const rd=mt.b&&mt.r?(mt.r==="c"?"+3.70 V":"−3.70 V"):"— V";
+   let g=`<rect x="146" y="20" width="108" height="40" rx="8" fill="#1f2937"/><text x="200" y="47" text-anchor="middle" font-size="19" font-weight="900" fill="#a7f3d0" font-family="ui-monospace,monospace">${rd}</text><text x="262" y="45" font-size="13" font-weight="700" fill="var(--ink)">伏特計</text>`;
+   if(mt.b)g+=`<path d="M 172 62 V 78 H ${X[mt.b]} V 110" fill="none" stroke="#111" stroke-width="3"/>`;
+   if(mt.r)g+=`<path d="M 228 62 V 96 H ${X[mt.r]} V 110" fill="none" stroke="var(--pos)" stroke-width="3"/>`;
+   g+=`<circle cx="172" cy="66" r="6" fill="#111"/><circle cx="228" cy="66" r="6" fill="var(--pos)"/><text x="162" y="72" text-anchor="end" font-size="13" font-weight="900" fill="#111">黑</text><text x="238" y="72" font-size="13" font-weight="900" fill="var(--pos)">紅</text>`;
+   return g;}
+  const dis=mode!=="chg";
+  return `<path d="M 30 110 V 64 H 110 M 290 64 H 370 V 110" fill="none" stroke="${on}" stroke-width="3"/>
+  <path d="M 110 64 H 290" fill="none" stroke="${dis?on:off}" stroke-width="${dis?3:2}" ${dis?"":'stroke-dasharray="5 4"'}/>
+  <path d="M 110 64 V 22 H 290 V 64" fill="none" stroke="${dis?off:on}" stroke-width="${dis?2:3}" ${dis?'stroke-dasharray="5 4"':""}/>
+  <rect x="160" y="51" width="80" height="26" rx="6" fill="${mode==="dis"?"#fef3c7":"#f8fafc"}" stroke="${dis?"#b45309":off}" stroke-width="2"/><text x="200" y="69" text-anchor="middle" font-size="14" font-weight="700" fill="${dis?"#92400e":"#94a3b8"}">手機螢幕</text>
+  <rect x="140" y="7" width="120" height="30" rx="6" fill="${dis?"#f8fafc":"#e0f2fe"}" stroke="${dis?off:"#0369a1"}" stroke-width="2"/><text x="200" y="27" text-anchor="middle" font-size="14" font-weight="700" fill="${dis?"#94a3b8":"#075985"}">充電器</text>
+  <circle cx="155" cy="22" r="9" fill="#fff" stroke="${dis?off:"var(--neg)"}" stroke-width="2"/><text x="155" y="27" text-anchor="middle" font-size="16" font-weight="900" fill="${dis?"#94a3b8":"var(--neg)"}">−</text>
+  <circle cx="245" cy="22" r="9" fill="#fff" stroke="${dis?off:"var(--pos)"}" stroke-width="2"/><text x="245" y="27" text-anchor="middle" font-size="16" font-weight="900" fill="${dis?"#94a3b8":"var(--pos)"}">＋</text>
+  <text x="394" y="22" text-anchor="end" font-size="14" font-weight="900" fill="${dis?"#b45309":"#0369a1"}">${mode==="dis"?"放電中":mode==="chg"?"充電中":""}</text>`;};
+ const rx=()=>{const dis=mode==="dis",chg=mode==="chg",cD=dis?"#b45309":"#cbd5e1",cC=chg?"#0369a1":"#cbd5e1";
+  return `<rect x="4" y="312" width="392" height="62" rx="10" fill="var(--card)" stroke="var(--line)"/>
+  <text x="152" y="349" text-anchor="end" font-size="17" font-weight="700" fill="var(--ink)">${fm(LIC)} ＋ ${fm(LCO)}</text><text x="250" y="349" font-size="17" font-weight="700" fill="var(--ink)">${fm("C_{6} ＋ LiCoO_{2}")}</text>
+  <path d="M 160 338 H 240" stroke="${cD}" stroke-width="${dis?4:2}"/><path d="M 242 338 l -10 -6 v 12 z" fill="${cD}"/><text x="200" y="330" text-anchor="middle" font-size="13" font-weight="900" fill="${cD}">放電</text>
+  <path d="M 160 352 H 240" stroke="${cC}" stroke-width="${chg?4:2}"/><path d="M 158 352 l 10 -6 v 12 z" fill="${cC}"/><text x="200" y="370" text-anchor="middle" font-size="13" font-weight="900" fill="${cC}">充電</text>`;};
+ const ion=(x,y)=>`<circle cx="${x}" cy="${y}" r="12" fill="#f59e0b" stroke="#92400e"/><text x="${x-1}" y="${y+4}" text-anchor="middle" font-size="12" font-weight="900" fill="#451a03">${fm("Li^{+}")}</text>`;
+ const frame=now=>{let g=base+top()+rx();
+  if(mode==="meter"||mode==="idle"){ion0.forEach(a=>g+=ion(a[0],a[1]));g+=`<text x="200" y="104" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)"></text><text x="200" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">石墨端 x ＝ 7/7</text>`;}
+  else{const P=2600,N=ion0.length,el=(now-t0)%(P*(N+1)),k=Math.floor(el/P),f=(el%P)/P,e=f<.5?2*f*f:1-2*(1-f)*(1-f);
+   ion0.forEach((a,i)=>{const b=ion1[i];const [A,B]=mode==="dis"?[a,b]:[b,a];const ek=i<k?1:i===k?e:0;g+=ion(A[0]+(B[0]-A[0])*ek,A[1]+(B[1]-A[1])*ek);});
+   if(k<N){const [x,y]=pt(mode==="dis"?PD:PC,e);if(!(y<40&&x>140&&x<260))g+=`<circle cx="${x}" cy="${y}" r="7" fill="var(--neg)"/><text x="${x+10}" y="${y-8}" font-size="14" font-weight="700" fill="var(--neg)">${fm("e^{−}")}</text>`;}
+   const n=Math.min(k,N),a=mode==="dis"?N-n:n;g+=`<text x="200" y="98" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">已移動：${fm("Li^{+}")} ${n} 個、${fm("e^{−}")} ${n} 個</text><text x="200" y="302" text-anchor="middle" font-size="13" font-weight="700" fill="var(--ink)">石墨端 x ＝ ${a}/7</text>`;}
+  s.innerHTML=g;requestAnimationFrame(frame);};
+ s.setAttribute("viewBox","0 0 400 378");requestAnimationFrame(frame);
+ return {set(m){mode=m;t0=performance.now();},meter(b,r){mt={b,r};}};}
+
+// ---------- 反應能量圖 ----------
+const energyFig=(hl="dis")=>`<svg viewBox="0 0 360 220" style="width:100%;max-width:420px;display:block;margin:6px auto" role="img" aria-label="反應能量圖：有電的反應物能量高，沒電的產物能量低">
+ <line x1="40" y1="10" x2="40" y2="200" stroke="var(--ink)" stroke-width="2"/><text x="14" y="110" font-size="13" fill="var(--ink)" transform="rotate(-90 14 110)" text-anchor="middle">能量</text>
+ <line x1="60" y1="50" x2="170" y2="50" stroke="var(--ink)" stroke-width="4"/><text x="115" y="40" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fm("Li_{x}C_{6} ＋ Li_{1−x}CoO_{2}")}</text><text x="115" y="70" text-anchor="middle" font-size="13" fill="var(--mute)">有電</text>
+ <line x1="215" y1="170" x2="335" y2="170" stroke="var(--ink)" stroke-width="4"/><text x="275" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${fm("C_{6} ＋ LiCoO_{2}")}</text><text x="275" y="192" text-anchor="middle" font-size="13" fill="var(--mute)">沒電</text>
+ <path d="M 160 58 L 182 160" stroke="${hl==="dis"?"#b45309":"#cbd5e1"}" stroke-width="3" fill="none"/><path d="M 183 166 l -7 -10 l 9 -2 z" fill="${hl==="dis"?"#b45309":"#cbd5e1"}"/><text x="162" y="125" text-anchor="end" font-size="13" font-weight="700" fill="${hl==="dis"?"#b45309":"#cbd5e1"}">放電：放出電能</text>
+ <path d="M 198 164 L 176 64" stroke="${hl==="chg"?"#0369a1":"#cbd5e1"}" stroke-width="3" stroke-dasharray="6 4" fill="none"/><path d="M 175 58 l -3 11 l 9 -2 z" fill="${hl==="chg"?"#0369a1":"#cbd5e1"}"/><text x="200" y="105" font-size="13" font-weight="700" fill="${hl==="chg"?"#0369a1":"#cbd5e1"}">充電：要給能量</text></svg>`;
+
+const miniMeter=()=>`<svg viewBox="0 0 300 120" style="width:100%;max-width:300px;display:block;margin:6px auto" role="img" aria-label="伏特計：黑接嵌鋰石墨、紅接鈷氧化物，讀數 +3.70 V"><rect x="20" y="60" width="16" height="50" fill="#4b5563"/><rect x="264" y="60" width="16" height="50" fill="#4b5563"/><text x="28" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">嵌鋰石墨</text><text x="272" y="54" text-anchor="middle" font-size="11" font-weight="700" fill="var(--ink)">鈷氧化物</text><rect x="100" y="8" width="100" height="34" rx="7" fill="#1f2937"/><text x="150" y="31" text-anchor="middle" font-size="16" font-weight="900" fill="#a7f3d0" font-family="ui-monospace,monospace">+3.70 V</text><path d="M 100 25 H 28 V 40" stroke="#111" stroke-width="3" fill="none"/><path d="M 200 25 H 272 V 40" stroke="var(--pos)" stroke-width="3" fill="none"/><text x="64" y="20" font-size="11" font-weight="700">黑</text><text x="230" y="20" font-size="11" font-weight="700" fill="var(--pos)">紅</text></svg>`;
+// ---------- 第 1 站：把電池逼回去 ----------
+const eq=(t)=>`<p style="font-size:17px;margin:4px 0;line-height:1.9">${t}</p>`;
+ST.push({t:"① 把電池逼回去",render(m){
+ m.innerHTML=`<div class="grid"><div class="card stick figbox"><h2>手機裡的鋰離子電池</h2>
+ <div class="fig" style="min-height:0;aspect-ratio:400/378"><svg id="bt" role="img" aria-label="鋰離子電池示意圖：左邊嵌鋰石墨、右邊鈷氧化物，上方是手機螢幕與充電器，下方是全反應"></svg></div>
+ <div class="chips" id="mode" style="display:none"><button class="chip on" data-m="dis">看放電</button><button class="chip" data-m="chg">看充電</button></div>
+ <p class="note">橘色圓點是鋰離子，藍色圓點是電子。圖中把可以移動的鋰畫成 7 個：x ＝ 石墨端的鋰離子數 ÷ 7，所以 0 ≤ x ≤ 1（課本常把 x ＝ 1 的情形寫成 LiC₆ 和 CoO₂）。</p></div>
+ <div class="card"><h2>你了解每天愛不釋手的手機電池嗎？</h2>
+ <p>手機用的是鋰離子電池：一極是<b>嵌鋰石墨</b>（石墨層之間嵌著鋰，LiₓC₆），另一極是<b>鈷氧化物</b>（Li₁₋ₓCoO₂），兩極之間隔著一層隔離膜。使用手機時，兩極各自發生的反應是：</p>
+ <div class="def"><b>嵌鋰石墨這一極</b>${eq("Li<sub>x</sub>C<sub>6</sub> → C<sub>6</sub> ＋ <i>x</i>Li<sup>+</sup> ＋ <i>x</i>e<sup>−</sup>")}<b>鈷氧化物這一極</b>${eq("Li<sub>1−x</sub>CoO<sub>2</sub> ＋ <i>x</i>Li<sup>+</sup> ＋ <i>x</i>e<sup>−</sup> → LiCoO<sub>2</sub>")}<b>兩式相加（全反應）</b>${eq("Li<sub>x</sub>C<sub>6</sub> ＋ Li<sub>1−x</sub>CoO<sub>2</sub> → C<sub>6</sub> ＋ LiCoO<sub>2</sub>")}</div>
+ <div id="flow1"></div></div></div>`;
+ const B=batt($("bt"));
+ const setMode=k=>{B.set(k);$("mode").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.m===k));};
+ $("mode").onclick=e=>{const c=e.target.closest("[data-m]");if(c)setMode(c.dataset.m);};
+ chain($("flow1"),[
+  {q:"根據上面兩個反應式，使用手機（放電）時，外電路裡的電子怎麼走？",o:["從嵌鋰石墨流出，流進鈷氧化物","從鈷氧化物流出，流進嵌鋰石墨","兩極都把電子送進手機螢幕","電子穿過隔離膜到另一極"],a:0,
+   h:"哪一個反應式「產生」e⁻？哪一個反應式「用掉」e⁻？電子會從產生的那一極，經過導線流到用掉的那一極。",
+   x:ul(["嵌鋰石墨這一極產生電子，鈷氧化物這一極用掉電子。","所以電子從嵌鋰石墨經過手機流到鈷氧化物。","動畫已開始播放：每有 1 個 Li⁺ 穿過隔離膜，外電路就流過 1 個電子，電荷剛好平衡。"])},
+  {html:`<p class="note">動畫開始了：放電時 x 從 7/7 一路變小，對照反應式裡的 LiₓC₆ 和 Li₁₋ₓCoO₂。</p>`,after:()=>setMode("dis")},
+  {q:"放電時，嵌鋰石墨（LiₓC₆）{0}電子（填「得到」或「失去」），發生{1}，所以嵌鋰石墨是{2}極。",
+   b:[{k:["失","放出","釋出","給出","送出"],bank:["失去","得到"],ans:"失去"},{k:["氧化"],bank:["氧化","還原"],ans:"氧化"},{k:["陽"],bank:["陽","陰"],ans:"陽"}],
+   h:"看反應式：e⁻ 在箭頭的哪一邊？名詞實驗室第 ④ 站：陰陽極依什麼命名？",x:"嵌鋰石墨失去電子，發生氧化，是陽極。"},
+  {q:"放電時，鈷氧化物（Li₁₋ₓCoO₂）{0}電子（填「得到」或「失去」），發生{1}，所以鈷氧化物是{2}極。",
+   b:[{k:["得","接受","獲得","吸收","拿到"],bank:["得到","失去"],ans:"得到"},{k:["還原"],bank:["還原","氧化"],ans:"還原"},{k:["陰"],bank:["陰","陽"],ans:"陰"}],
+   h:"看反應式：e⁻ 在箭頭的哪一邊？得到電子是氧化還是還原？",x:"鈷氧化物得到電子（同時接收 Li⁺），發生還原，是陰極。"},
+  {html:`<h3 style="margin-top:14px">量量看兩極的電位</h3><p>想知道哪一極的電位比較高，要先選對儀器、接對方式。</p>`},
+  {q:"要比較兩極電位的高低，應該用哪一種電表、怎麼接？",o:["伏特計並聯：電阻很大，量電位差","安培計並聯：電阻很小，量電流","伏特計串聯：電阻很大，量電位差","安培計串聯：電阻很小，量電流"],a:0,
+   h:"名詞實驗室第 ⑤ 站：哪一種電表量兩點之間的電位差？要量兩點的差，電表要跨在兩點之間（並聯）還是插進電路裡（串聯）？",
+   x:ul(["伏特計量電位差，要跨接在兩極之間（並聯）。","伏特計電阻很大，幾乎沒有電流通過，不會改變電池的狀態。","安培計電阻很小，跨接在兩極之間等於短路，電流很大、電池會發熱。"])},
+  {html:`<p style="margin-top:10px">伏特計已經放在上面的圖裡。請自己接線：先選黑接頭接哪一極，再選紅接頭接哪一極。</p><div class="def"><b>判讀規則</b><p>伏特計的讀數 ＝ 紅接頭的電位 − 黑接頭的電位（黑接頭當零點）。</p></div><div class="chips" id="mtB"><span class="note" style="align-self:center">黑接頭：</span><button class="chip" data-v="g">嵌鋰石墨</button><button class="chip" data-v="c">鈷氧化物</button></div><div class="chips" id="mtR" style="margin-top:6px"><span class="note" style="align-self:center">紅接頭：</span><button class="chip" data-v="g">嵌鋰石墨</button><button class="chip" data-v="c">鈷氧化物</button></div><p class="note" id="mtN"></p>`,wait:1,
+   after:(d,nx)=>{setMode("meter");let bk=null,rd=null,done=false;const upd=()=>{B.meter(bk,rd);$("mtB").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.v===bk));$("mtR").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.v===rd));
+     if(bk&&rd&&bk===rd){$("mtN").textContent="黑、紅接在同一極，量不到兩極之間的電位差。請換一極。";return;}
+     if(bk&&rd){$("mtN").textContent=`讀數：${rd==="c"?"+3.70":"−3.70"} V。`;if(!done){done=true;report(mkmeta("伏特計接法"),"伏特計接法",{kind:"choice"},[{v:[bk,rd],ok:true,at:Date.now()}],"first");nx();}}};
+    $("mtB").onclick=e=>{const c=e.target.closest("[data-v]");if(c){bk=c.dataset.v;upd();}};$("mtR").onclick=e=>{const c=e.target.closest("[data-v]");if(c){rd=c.dataset.v;upd();}};}},
+  {q:"從你量到的讀數判斷，下列哪一個說法正確？",o:["鈷氧化物電位較高，是正極","嵌鋰石墨電位較高，是正極","兩極電位相同，不分正負","要看電流大小才能判斷"],a:0,
+   h:"你的紅接頭接在哪一極？讀數是正還是負？正負極依什麼命名？",
+   x:ul(["不論怎麼接，結論都一樣：鈷氧化物的電位比嵌鋰石墨高 3.70 V。","正負極依電位命名：鈷氧化物是正極，嵌鋰石墨是負極。"])},
+  {html:`<h3 style="margin-top:14px">電用完了</h3><p>手機用了一整天，鋰離子大多已經跑到鈷氧化物這一端，手機顯示「沒電」。</p>`,after:()=>setMode("dis")},
+  {q:"電池「沒電」是什麼意思？",o:["能放電的反應物幾乎用完了","電池裡的電子全部用完了","電池裡的鋰離子都消失了","電池裡的電解液都乾掉了"],a:0,
+   h:"看動畫：電子有消失嗎？鋰離子有消失嗎？它們只是從哪裡跑到哪裡？",
+   x:ul(["電子和鋰離子都沒有消失，只是從一極移到另一極。","「沒電」是能放電的反應物（LiₓC₆ 裡的鋰）幾乎用完，反應無法再放出能量。"])},
+  {q:"放電時，電池能讓螢幕發亮（對外輸出電能）。這表示「有電」的反應物和「沒電」的產物，哪一個能量比較高？",o:["有電的反應物能量較高","沒電的產物能量較高","兩者的能量一樣高","從這些現象無法判斷"],a:0,
+   h:"能量守恆：電池送出去的電能，是從哪裡來的？",
+   x:ul(["電池對外送出電能，這些能量來自反應本身（能量守恆）。","所以反應物的能量比產物高，差額就是送出去的電能。","這裡先只看電能，其他形式的能量（例如少量的熱）暫時忽略。"])},
+  {html:`<p style="margin-top:10px"><b>反應能量圖</b>：因為放電時送出電能，所以有電的反應物在高處、沒電的產物在低處。放電往能量低的方向，反應自己會發生。</p>${energyFig("dis")}`},
+  {q:"要讓反應倒著走、鋰離子回到嵌鋰石墨，需要什麼條件？",o:["外加電源，把電子推回嵌鋰石墨","放著等它自己慢慢跑回去","把電池加熱，補充能量給它","多加一些電解液到電池裡"],a:0,
+   h:"看能量圖：倒過來是往能量高的方向，不會自己發生，一定要補充能量。加熱也是補充能量，但熱讓所有粒子都亂動，沒有把電子朝特定方向推；要讓反應倒著走，得把電子一個一個送回嵌鋰石墨才行。",
+   x:ul(["倒過來的反應往能量高的方向，不會自己發生，需要外界提供能量。","能量要用在「把電子送回嵌鋰石墨」上，所以要外加電源。","加熱只讓粒子亂動，還可能引發副反應，讓電池損壞甚至起火。"])},
+  {html:`<h3 style="margin-top:14px">接上充電器</h3><p>上面的圖裡，充電器（淡色）已經畫好了，左邊是 − 端、右邊是 ＋ 端。先不要看動畫，用你學過的概念推推看。</p>`,after:()=>setMode("idle")},
+  {q:"充電器的 − 端是電子{0}的地方（填「輸出」或「輸入」），那裡的電位較{1}；電子帶負電，所以在那裡的電位能較{2}。",
+   b:[{k:["輸出","流出","送出","出","推出"],bank:["輸出","輸入"],ans:"輸出"},{k:["低"],bank:["低","高"],ans:"低"},{k:["高"],bank:["高","低"],ans:"高"}],
+   h:"放電時，電子從電池電位低的那一極流出。再想名詞實驗室第 ① 站：U ＝ qV，電荷是負的，在低電位處的電位能是高還是低？",
+   x:"充電器的 − 端把電子送出去，那裡電位低；電子帶負電，在低電位處電位能高。"},
+  {q:"充電器的 − 端要接在電池的哪一極，才能把電子送回嵌鋰石墨、讓鋰離子回去？（答完可以看動畫驗證）",o:["接嵌鋰石墨（電池的負極）","接鈷氧化物（電池的正極）","兩種接法都能充得進去","接到隔離膜上才能充電"],a:0,
+   h:"充電的目的是讓電子回到哪一片？− 端送出的電子，要往那一片送。",
+   x:ul(["− 端把電子推進嵌鋰石墨，＋ 端從鈷氧化物把電子拉走：負接負、正接正。","注意因果：嵌鋰石墨叫負極，是因為它電位低（你剛剛量過），不是因為接了充電器的 − 端。","動畫已切到充電，可以觀察電子和鋰離子怎麼走。"])},
+  {html:`<p class="note">上面的動畫已切到「充電」，也可以切回「放電」比較。</p>`,after:()=>{$("mode").style.display="";setMode("chg");}},
+  {q:"充電時，充電器把電子推進嵌鋰石墨，那一極多了負電荷，吸引帶{0}電的 Li⁺ 穿過隔離膜回來；鈷氧化物被拉走電子，發生{1}。",
+   b:[{k:["正","+"],bank:["正","負"],ans:"正"},{k:["氧化"],bank:["氧化","還原"],ans:"氧化"}],
+   h:"Li⁺ 帶什麼電？失去電子是氧化還是還原？",
+   x:"嵌鋰石墨多了電子，吸引帶正電的 Li⁺ 回來；鈷氧化物失去電子，發生氧化。"},
+  {q:"Li⁺ 回到嵌鋰石墨時，有得到電子、變成鋰金屬嗎？（可以觀察充電動畫）",o:["沒有：鋰離子嵌進石墨層間","有：鋰離子得到電子變成鋰金屬","有：鋰離子得到電子後溶進溶液","沒有：鋰離子停在隔離膜裡不動"],a:0,
+   h:"看動畫：鋰離子到了石墨那邊，停在哪裡？電子又停在哪裡？",
+   x:ul(["鋰離子嵌進石墨層與層之間，電子留在石墨上，一起保持電中性，不會長成鋰金屬。","充放電時，鋰離子像在翹翹板兩端來回移動，所以叫「搖椅式電池」。"])},
+  {q:"充電時，充電器把電子從電位能較{0}的鈷氧化物端，推到電位能較{1}的嵌鋰石墨端。",
+   b:[{k:["低"],bank:["低","高"],ans:"低"},{k:["高"],bank:["高","低"],ans:"高"}],
+   h:"鈷氧化物電位高、嵌鋰石墨電位低。電子帶負電，在高電位處的電位能是高還是低？",
+   x:ul(["電子在高電位的鈷氧化物端電位能低，在低電位的嵌鋰石墨端電位能高。","充電就是把電子往電位能高的地方推，像推東西上坡，一定要花能量。","這和能量圖中「充電往上」是同一件事："])+energyFig("chg")},
+  {q:"放電時，每 1 C 電荷放出約 3.7 J 的能量。要讓反應倒著走，充電器至少要給每 1 C 電荷多少能量？",o:["大於 3.7 J","小於 3.7 J","等於 0 J","與能量無關"],a:0,
+   h:"把電子推上坡，至少要補回它下坡時放出的能量。",
+   x:ul(["每 1 C 電荷至少要獲得超過 3.7 J 的能量，才能把電子推回嵌鋰石墨端、啟動逆反應。","每 1 C 的能量就是電壓（1 V ＝ 1 J/C），所以充電器電壓要大於 3.7 V。","手機充電器實際約 4.2 V。"])},
+  {q:"鋰離子電池能充電，一般的鹼性電池卻充不回去。關鍵差別最可能是什麼？",o:["放電後兩極結構不變，反應倒得回去","鋰的電位比鋅低，所以電壓比較高","鋰離子電池的外殼比較堅固耐用","鹼性電池裡面根本沒有離子移動"],a:0,
+   h:"前面那題：鋰離子只在石墨層和鈷氧化物層之間進出。兩極的結構有被破壞嗎？",
+   x:ul(["鋰離子電池：鋰離子只在兩極的層間進出，結構不變，倒著走就回到原狀，可以反覆充放電。","鹼性電池：放電後產物結構改變，倒著通電回不到原來的物質，還可能發熱、漏液，所以「不可充電」。","電壓高低和能不能充電是兩回事。"])},
+  {html:`<h3 style="margin-top:14px">放電 vs 充電 對照表</h3><p class="note">放電欄是你剛剛推出的結果。請用同樣的方法，填出充電欄（可以切換動畫對照）。</p><div class="scroll"><table id="cmp"></table></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="cmpGo">檢查</button><span class="note" id="cmpFb"></span></div>`,wait:1,
+   after:(d,nx)=>{const R=[["嵌鋰石墨","電子","失去","得到"],["嵌鋰石墨","陰陽極","陽極","陰極"],["嵌鋰石墨","正負極","負極","負極"],["嵌鋰石墨","電位","低","低"],["鈷氧化物","電子","得到","失去"],["鈷氧化物","陰陽極","陰極","陽極"],["鈷氧化物","正負極","正極","正極"],["鈷氧化物","電位","高","高"]];
+    const OP={電子:["得到","失去"],陰陽極:["陰極","陽極"],電位:["高","低"],正負極:["正極","負極"]};
+    $("cmp").innerHTML=`<tr><th>電極</th><th>項目</th><th>放電</th><th>充電</th></tr>`+R.map((r,i)=>`<tr id="row${i}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td><select id="c${i}" style="font-size:16px"><option value="">選</option>${OP[r[1]].map(o=>`<option>${o}</option>`).join("")}</select></td></tr>`).join("");
+    let tries=0;$("cmpGo").onclick=()=>{tries++;let bad=[];R.forEach((r,i)=>{const s=$("c"+i);const ok=s.value===r[3];s.style.outline=ok?"2px solid #16a34a":"2px solid var(--pos)";if(!ok)bad.push(r[0]+"的"+r[1]);});
+     if(!bad.length){$("cmpFb").textContent="全對。下面把放電、充電「不一樣」的格子標成黃色。";$("cmpGo").disabled=true;R.forEach((r,i)=>{if(r[2]!==r[3])$("row"+i).querySelectorAll("td").forEach((td,j)=>{if(j>=2)td.style.background="#fef08a";});});report(mkmeta("放電充電對照表"),"放電充電對照表",{kind:"table"},[{v:R.map((r,i)=>$("c"+i).value),ok:true,at:Date.now()}],tries===1?"first":"later");nx();}
+     else $("cmpFb").textContent=`還要再看：${bad.join("、")}。提示：充電時看示意圖裡電子流進哪一片；正負極和電位，看兩片材料有沒有換。`;};}},
+  {q:"觀察表中標黃的格子：從放電變成充電，改變的是哪些項目？",o:["得失電子和陰陽極","正負極和電位高低","四個項目全部改變","四個項目都沒改變"],a:0,
+   h:"只看黃色格子在哪幾列。",x:"改變的是得失電子和陰陽極；正負極和電位高低都沒變。接下來想想為什麼。"},
+  {q:"陰陽極會對調，因為陰陽極是依{0}命名的；正負極不換，因為正負極是依{1}命名的，而兩極的材料沒變，電位高低也沒變。",
+   b:[{k:["反應","得失電子","得失","氧化還原","氧化","還原"],bank:["反應（得失電子）","電位","電流方向","材料"],ans:"反應（得失電子）"},{k:["電位"],bank:["電位","反應（得失電子）","電流方向","材料"],ans:"電位"}],
+   h:"名詞實驗室第 ④ 站：陰陽極和正負極各是看什麼來命名？黃色那兩列，和哪一個概念有關？",
+   x:ul(["陰陽極看反應：得電子（還原）是陰極、失電子（氧化）是陽極。充電時反應倒過來，所以對調。","正負極看電位，證據一：伏特計量到鈷氧化物比嵌鋰石墨高。"])+miniMeter()+ul(["證據二：放電時電子自己從嵌鋰石墨流向鈷氧化物（往電位能低的地方走），表示嵌鋰石墨電位低。"])+energyFig("dis")+ul(["充電只是用充電器把電子硬推回去，兩極材料沒變，誰高誰低也沒變；充電中量，鈷氧化物仍比較高（約 4.2 V）。"])},
+  {html:def("原理整理：充電就是電解",ul(["<b>放電</b>：反應往能量低的方向自己發生，每 1 C 電荷送出約 3.7 J 的電能。","<b>充電</b>：充電器把電子從電位能低的鈷氧化物端推到電位能高的嵌鋰石墨端，每 1 C 要給超過 3.7 J，鋰離子被吸回，反應倒著走。","<b>電解</b>：用外加電能，讓不會自己發生的氧化還原反應發生。","<b>命名</b>：得失電子倒過來，陰陽極對調；材料沒變、電位高低不變，正負極不換。"]))},
+  {html:`<h3 style="margin-top:14px">小試身手：109 學測自然考科第 60 題</h3><p class="note">示意圖已暫時收起，請像正式考試一樣，只看題目作答。</p>
+   <div class="def"><div>西元 2019 年，諾貝爾化學獎頒給對鋰離子電池研究有重大貢獻的學者，鋰離子電池作用原理是利用鋰離子在兩電極之間的移動來充放電能。常見的鋰離子電池使用鋰離子嵌入石墨當作陽極，石墨的二維多層結構有助於與鋰離子結合以及移動，因此可作為電池之陽極材料，在放電時其化學反應如下（C<sub>6</sub> 表示每六個碳原子可以嵌入一個鋰離子）：
+   ${eq("LiC<sub>6</sub> ⇌ C<sub>6</sub> ＋ Li<sup>+</sup> ＋ e<sup>−</sup>　（式 1）")}常用的陰極材料為氧化鈷等能與鋰離子結合的氧化物，在放電時其化學反應為：
+   ${eq("CoO<sub>2</sub> ＋ Li<sup>+</sup> ＋ e<sup>−</sup> ⇌ LiCoO<sub>2</sub>　（式 2）")}結合式 1 與式 2，放電時電池總反應為：
+   ${eq("CoO<sub>2</sub> ＋ LiC<sub>6</sub> ⇌ LiCoO<sub>2</sub> ＋ C<sub>6</sub>　（式 3）")}此反應在正常操作下為可逆反應，因此鋰離子電池可以反覆充放電。下列敘述哪些正確？（應選 2 項）</div></div>
+   <div id="mq">${[["A","在放電反應中（式 3），石墨作為氧化劑"],["B","將石墨換成鑽石材料的三維結構，應可儲存更多鋰離子，讓電池更有效率"],["C","式 3 的反應由左到右為放熱反應"],["D","放電時，鋰離子與電子由石墨層中釋放出來"],["E","鋰離子電池破裂後有起火爆炸的危險，因為鋰離子活性很高，遇水會燃燒"]].map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:16px"><input type="checkbox" value="${k}" style="width:20px;height:20px;margin-top:3px">(${k}) ${t}</label>`).join("")}</div>
+   <div style="display:flex;gap:8px;align-items:center"><button class="btn" id="mqGo">送出</button><span class="note" id="mqFb"></span></div><div id="mqX"></div>`,wait:1,
+   after:(d,nx)=>{const fb=document.querySelector(".figbox");if(fb)fb.style.display="none";const grid=fb&&fb.parentElement;if(grid)grid.style.gridTemplateColumns="minmax(0,1fr)";
+    let tries=0;$("mqGo").onclick=()=>{const v=[...$("mq").querySelectorAll("input:checked")].map(i=>i.value).sort().join("");if(!v){$("mqFb").textContent="請先勾選。";return;}tries++;const ok=v==="CD";
+     report(mkmeta("小試身手：109學測自然60"),"小試身手：109學測自然60",{kind:"multi"},[{v:[v],ok,at:Date.now()}],ok&&tries===1?"first":"later");
+     if(!ok&&tries<2){$("mqFb").textContent="還不對，再想一次。";return;}
+     $("mqGo").disabled=true;$("mqFb").textContent=ok?"答對了！答案是 (C)(D)。":"答案是 (C)(D)。";if(fb){fb.style.display="";grid.style.gridTemplateColumns="";}
+     $("mqX").innerHTML=def("詳解",ul(["(A) 錯：放電時石墨端（LiC₆）失去電子、被氧化，是<b>還原劑</b>；氧化劑是得到電子的 CoO₂。","(B) 錯：鋰離子要嵌進石墨的<b>層與層之間</b>；鑽石是立體網狀結構，沒有層間空間，而且不導電，不能當電極。","(C) 對：放電會自己發生、放出能量，反應物能量高於產物（本站的反應能量圖）。","(D) 對：由式 1，放電時 LiC₆ → C₆ ＋ Li⁺ ＋ e⁻，鋰離子和電子從石墨層中釋出。","(E) 錯：Li⁺ 已經失去電子，並不活潑；會遇水劇烈反應的是元素態的鋰（Li 金屬），電池破裂的危險還來自可燃的有機電解液。"])+`<p class="note">示意圖已恢復。</p>`);nx();};}},
+  close("充電就是電解：外加電壓要大於電池電壓，才能把電子推上坡、讓反應倒著走。陰陽極依反應命名，會對調；正負極依電位命名，不會換。能充電的電池，關鍵是反應倒回去後兩極能回到原狀。","電池裡只有兩片固定的材料。如果把兩根電極放進一杯含有好幾種離子的溶液再通電，溶液裡誰會先搶到電子？")
+ ]);
+}});
+
+
+// ---------- 半反應資料：每個候選者「如果反應」會變成什麼 ----------
+const HR={
+ "Ag⁺":{e:0.80,eq:"Ag⁺ ＋ e⁻ → Ag",p:"Ag",n:1,side:"K"},"Cu²⁺":{e:0.34,eq:"Cu²⁺ ＋ 2e⁻ → Cu",p:"Cu",n:2,side:"K"},
+ "H₂O(K)":{e:-0.83,eq:"2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻",p:"H₂",n:2,side:"K"},"Na⁺":{e:-2.71,eq:"Na⁺ ＋ e⁻ → Na",p:"Na",n:1,side:"K"},"K⁺":{e:-2.93,eq:"K⁺ ＋ e⁻ → K",p:"K",n:1,side:"K"},
+ "I⁻":{e:0.54,red:"I₂ ＋ 2e⁻ → 2I⁻",eq:"2I⁻ → I₂ ＋ 2e⁻",p:"I₂",n:2,side:"A"},"H₂O(A)":{e:1.23,red:"O₂ ＋ 4H⁺ ＋ 4e⁻ → 2H₂O",eq:"2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻",p:"O₂",n:4,side:"A"},"Cl⁻":{e:1.36,red:"Cl₂ ＋ 2e⁻ → 2Cl⁻",eq:"2Cl⁻ → Cl₂ ＋ 2e⁻",p:"Cl₂",n:2,side:"A"},
+ "AuCl":{e:1.00,red:"AuCl₄⁻ ＋ 3e⁻ → Au ＋ 4Cl⁻",eq:"Au ＋ 4Cl⁻ → AuCl₄⁻ ＋ 3e⁻",p:"Au",n:3,side:"A"},"Au3":{e:1.50,red:"Au³⁺ ＋ 3e⁻ → Au（不含 Cl⁻）",eq:"",p:"Au",n:3},"Pt":{e:1.18,red:"Pt²⁺ ＋ 2e⁻ → Pt",eq:"",p:"Pt",n:2},"CuA":{e:0.34,red:"Cu²⁺ ＋ 2e⁻ → Cu",eq:"Cu → Cu²⁺ ＋ 2e⁻",p:"Cu²⁺",n:2,side:"A"},"Fe":{e:-0.44,red:"Fe²⁺ ＋ 2e⁻ → Fe",eq:"",p:"Fe",n:2},"Mg²⁺":{e:-2.37,red:"Mg²⁺ ＋ 2e⁻ → Mg",eq:"Mg²⁺ ＋ 2e⁻ → Mg",p:"Mg",n:2,side:"K"}
+};
+// 電位刻度尺：位置依數值，一眼看出相對大小
+function ladder(keys,{hi=[],w=360,click=false,mk={}}={}){const L=keys.map(k=>({k,...HR[k],nm:k.replace(/\((K|A)\)/,"")}));const top=1.6,bot=-3.1,H=430,y=v=>30+(top-v)/(top-bot)*(H-60);
+ const pos=L.map(o=>({...o,y:y(o.e)})).sort((a,b)=>a.y-b.y);for(let i=1;i<pos.length;i++)if(pos[i].y-pos[i-1].y<26)pos[i].ty=(pos[i-1].ty??pos[i-1].y)+26;pos.forEach(o=>o.ty=o.ty??o.y);
+ let g=`<svg viewBox="0 0 ${w} ${H}" style="width:100%;max-width:${w}px;display:block;margin:6px auto" role="img" aria-label="標準還原電位刻度尺"><line x1="70" y1="24" x2="70" y2="${H-22}" stroke="var(--ink)" stroke-width="3"/>
+ <text x="4" y="12" font-size="12" font-weight="700" fill="var(--ink)">還原電位（V）　↑ 越高：左側粒子越容易得到電子</text>
+ <text x="4" y="${H-4}" font-size="12" font-weight="700" fill="var(--ink)">↓ 越低：右側粒子越容易失去電子</text>`;
+ [1,0,-1,-2,-3].forEach(v=>{g+=`<line x1="64" y1="${y(v)}" x2="76" y2="${y(v)}" stroke="var(--ink)"/><text x="60" y="${y(v)+4}" text-anchor="end" font-size="11" fill="var(--mute)">${v>0?"+":""}${v}</text>`;});
+ pos.forEach(o=>{const h=hi.includes(o.k),m=mk[o.k],mc=m==="K"?"var(--pos)":m==="A"?"var(--neg)":null;g+=`<g ${click?`data-k="${o.k}" style="cursor:pointer"`:""}>${click?`<rect x="90" y="${o.ty-12}" width="${w-92}" height="24" rx="6" fill="${mc?"#fff7ed":"transparent"}" stroke="${mc||"#e2e8f0"}" stroke-width="${mc?2:1}"/>`:""}<line x1="70" y1="${o.y}" x2="96" y2="${o.ty}" stroke="${h?"#b45309":"#94a3b8"}" stroke-width="${h?2.5:1.5}"/><circle cx="70" cy="${o.y}" r="${h?6:4}" fill="${h?"#b45309":"#64748b"}"/>
+  <text x="100" y="${o.ty+5}" font-size="13" font-weight="${h||mc?900:600}" fill="${mc||(h?"#92400e":"var(--ink)")}">${m?(m==="K"?"［陰］":"［陽］"):""}${o.e>0?"＋":""}${o.e.toFixed(2)}　${o.red||o.eq}</text></g>`;});
+ return g+`</svg>`;}
+
+// ---------- 電解槽示意圖（逐顆粒子、電子計數） ----------
+const SOL={
+ CuSO4:{t:"CuSO₄ 水溶液",col:"#93c5fd",cat:"Cu²⁺",an:"SO₄²⁻",water:1,K:"Cu²⁺",A:"H₂O(A)",Kc:["Cu²⁺","H₂O(K)"],Ac:["H₂O(A)"],note:"SO₄²⁻ 中 S 已是最高氧化數 ＋6，很難再失去電子。",mc:"#c2703d"},
+ Na2SO4:{t:"Na₂SO₄ 水溶液",col:"#bae6fd",cat:"Na⁺",an:"SO₄²⁻",water:1,K:"H₂O(K)",A:"H₂O(A)",Kc:["Na⁺","H₂O(K)"],Ac:["H₂O(A)"],note:"SO₄²⁻ 很難再失去電子。"},
+ AgNO3:{t:"AgNO₃ 水溶液",col:"#e2e8f0",cat:"Ag⁺",an:"NO₃⁻",water:1,K:"Ag⁺",A:"H₂O(A)",Kc:["Ag⁺","H₂O(K)"],Ac:["H₂O(A)"],note:"NO₃⁻ 中 N 已是最高氧化數 ＋5，很難再失去電子。",mc:"#9ca3af"},
+ KI:{t:"KI 水溶液",col:"#e2e8f0",cat:"K⁺",an:"I⁻",water:1,K:"H₂O(K)",A:"I⁻",Kc:["K⁺","H₂O(K)"],Ac:["I⁻","H₂O(A)"],note:""},
+ NaClm:{t:"熔融 NaCl（沒有水）",col:"#fde68a",cat:"Na⁺",an:"Cl⁻",water:0,K:"Na⁺",A:"Cl⁻",Kc:["Na⁺"],Ac:["Cl⁻"],note:"熔融態沒有水分子。",mc:"#d1d5db"}
+};
+const solWhy=S=>{const kk=HR[S.K],aa=HR[S.A],nm=k=>k.replace(/\((K|A)\)/,"");return [`陰極候選：${S.Kc.map(k=>`${nm(k)}（${HR[k].e>0?"＋":""}${HR[k].e.toFixed(2)} V）`).join("、")}。還原電位最高的是 ${nm(S.K)}：${kk.eq}。`,`陽極候選：${S.Ac.map(k=>`${nm(k)}（＋${HR[k].e.toFixed(2)} V）`).join("、")}${S.note?"；"+S.note:"。"}還原電位最低的是 ${nm(S.A)}：${aa.eq}。`];};
+function cell(s){let sol="CuSO4",run=false,lab=false,t0=performance.now();
+ const P=3.2;
+ const frame=now=>{const S=SOL[sol],K=HR[S.K],A=HR[S.A],tt=run?(now-t0)/1000:0,cyc=Math.floor(tt/P),f=(tt%P)/P;
+  const e4=cyc*4,nk=e4/K.n,na=e4/A.n,fade=sol==="CuSO4"?Math.min(.75,cyc*.06):0;
+  let g=`<rect x="146" y="6" width="108" height="30" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="200" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">直流電源</text>
+  <circle cx="160" cy="21" r="9" fill="#fff" stroke="var(--neg)" stroke-width="2"/><text x="160" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="var(--neg)">−</text><circle cx="240" cy="21" r="9" fill="#fff" stroke="var(--pos)" stroke-width="2"/><text x="240" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="var(--pos)">＋</text>
+  <path d="M 146 21 H 110 V 80 M 254 21 H 290 V 80" fill="none" stroke="#374151" stroke-width="3"/>
+  <rect x="100" y="80" width="20" height="200" fill="#4b5563"/><rect x="280" y="80" width="20" height="200" fill="#4b5563"/>`;
+  if(K.p.length<=2&&K.p!=="H₂"&&run){const th=Math.min(8,cyc*.8+f*.8);g+=`<rect x="${100-th}" y="150" width="${20+2*th}" height="128" rx="3" fill="${S.mc||"#9ca3af"}"/>`;}
+  // 液面以下全部染上溶液的顏色
+  g+=`<rect x="52" y="110" width="296" height="178" fill="${S.col}" opacity=".45"/><rect x="52" y="110" width="296" height="178" fill="#ffffff" opacity="${fade}"/><path d="M 50 110 V 290 H 350 V 110" fill="none" stroke="#64748b" stroke-width="3"/><line x1="50" y1="110" x2="350" y2="110" stroke="#64748b" stroke-dasharray="4 3"/>`;
+  // 背景離子
+  const bg=[[160,150],[240,170],[190,200],[230,235],[170,255],[250,140]];bg.forEach(([x,y],i)=>{const isC=i%2===0;g+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="12" font-weight="700" fill="${isC?"var(--pos)":"var(--neg)"}" opacity=".55">${isC?S.cat:S.an}</text>`;});
+  if(S.water)g+=`<text x="200" y="283" text-anchor="middle" font-size="12" fill="var(--mute)">（到處都是 H₂O）</text>`;
+  if(run){
+   // 本輪：陰極、陽極各有一顆粒子走到電極上反應
+   const kTok=S.K.startsWith("H₂O")?"H₂O":S.K,aTok=S.A.startsWith("H₂O")?"H₂O":S.A;const mv=Math.min(1,f/.55);
+   if(f<.55){g+=`<text x="${185-60*mv}" y="210" text-anchor="middle" font-size="14" font-weight="900" fill="${kTok==="H₂O"?"#334155":"var(--pos)"}">${kTok}</text><text x="${215+60*mv}" y="190" text-anchor="middle" font-size="14" font-weight="900" fill="${aTok==="H₂O"?"#334155":"var(--neg)"}">${aTok}</text>`;}
+   else{const r=(f-.55)/.45;
+    if(K.p==="H₂")g+=`<circle cx="${130}" cy="${205-120*r}" r="${5+3*r}" fill="#fff" stroke="#64748b"/><text x="${142}" y="${205-120*r}" font-size="11" font-weight="700" fill="#334155">H₂</text>`;
+    else g+=`<text x="132" y="212" font-size="13" font-weight="900" fill="${S.mc||"#555"}">${K.p}</text>`;
+    if(A.p==="I₂")g+=`<ellipse cx="272" cy="195" rx="${10+8*r}" ry="${8+6*r}" fill="#92400e" opacity=".5"/><text x="246" y="199" font-size="11" font-weight="700" fill="#92400e">I₂</text>`;
+    else g+=`<circle cx="${268}" cy="${195-110*r}" r="${5+3*r}" fill="${A.p==="Cl₂"?"#bef264":"#fff"}" stroke="#64748b"/><text x="${242}" y="${195-110*r}" font-size="11" font-weight="700" fill="#334155">${A.p}</text>`;}
+   if(sol!=="NaClm"&&A.p!=="I₂"&&cyc>0){g+=`<ellipse cx="290" cy="215" rx="${Math.min(45,cyc*5)}" ry="${Math.min(60,cyc*7)}" fill="#fde047" opacity="0" />`;}
+   // 電子：每輪 4 個，沿兩邊導線
+   for(let i=0;i<2;i++){const q=(f+i*.5)%1;const L=[[146,21],[110,21],[110,80]],R=[[290,80],[290,21],[254,21]];
+    const P2=(arr,q)=>{const d1=Math.abs(arr[1][0]-arr[0][0])+Math.abs(arr[1][1]-arr[0][1]),d2=Math.abs(arr[2][0]-arr[1][0])+Math.abs(arr[2][1]-arr[1][1]),d=q*(d1+d2);if(d<d1){const r=d/d1;return[arr[0][0]+(arr[1][0]-arr[0][0])*r,arr[0][1]+(arr[1][1]-arr[0][1])*r];}const r=(d-d1)/d2;return[arr[1][0]+(arr[2][0]-arr[1][0])*r,arr[1][1]+(arr[2][1]-arr[1][1])*r];};
+    const [x1,y1]=P2(L,q),[x2,y2]=P2(R,q);g+=`<circle cx="${x1}" cy="${y1}" r="5" fill="var(--neg)"/><circle cx="${x2}" cy="${y2}" r="5" fill="var(--neg)"/>`;}
+   g+=`<rect x="56" y="114" width="288" height="22" rx="5" fill="#fff" opacity=".9"/><text x="200" y="130" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">這一輪：外電路 4 個 e⁻ → 陰極 ${4/K.n} 個 ${K.p}；陽極 ${4/A.n} 個 ${A.p}</text>`;}
+  if(lab){g+=`<text x="94" y="100" text-anchor="end" font-size="14" font-weight="900" fill="var(--ink)">陰極</text><text x="306" y="100" font-size="14" font-weight="900" fill="var(--ink)">陽極</text>`;}
+  g+=`<text x="200" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${S.t}</text>`;
+  s.innerHTML=g;requestAnimationFrame(frame);};
+ s.setAttribute("viewBox","0 0 400 315");requestAnimationFrame(frame);
+ return {set(o){if(o.sol!==undefined)sol=o.sol;if(o.run!==undefined){run=o.run;t0=performance.now();}if(o.lab!==undefined)lab=o.lab;}};}
+
+// ---------- 第 2 站：誰先搶到電子 ----------
+ST.push({t:"② 誰先搶到電子",render(m){
+ m.innerHTML=`<div class="grid"><div class="card stick figbox"><h2>電解槽</h2>
+ <div class="fig" style="min-height:0;aspect-ratio:400/315"><svg id="cl" role="img" aria-label="電解槽示意圖：上方直流電源，左右兩根碳棒插在溶液中"></svg></div>
+ <p class="note">兩根都是碳棒（不參與反應）。紅字是陽離子，藍字是陰離子；通電後，每一輪外電路流過 4 個電子。</p></div>
+ <div class="card"><h2>鐵湯匙能變金湯匙嗎？</h2>
+ <p>能夠含著金湯匙出生十分令人稱羨！若先天沒有這樣的條件，我們能不能靠後天努力，把一支鐵湯匙鍍成金湯匙呢？</p>
+ <p>回顧上一站，充電器將電池內部的反應「逼」著逆向進行，這就是電解。鍍金同樣運用了電解原理，但動手之前必須先釐清：<b>當溶液中有多種粒子共存時，何者會先搶到電子？</b></p>
+ <div class="os">只是金離子的成本實在太高了！我們不如先用便宜的銅離子來練習，等徹底搞懂原理再說。</div>
+ <p>現在，試著把兩根碳棒插進硫酸銅（CuSO₄）水溶液中，並接上直流電源，看看該怎麼讓銅順利附著在其中一根碳棒上吧！</p><div id="flow2"></div></div></div>`;
+ const C=cell($("cl"));C.set({sol:"CuSO4"});
+ chain($("flow2"),[
+  {q:"要讓 Cu²⁺ 變成銅附著在碳棒上，那根碳棒要接電源的哪一端？",o:["接 − 端：送電子給 Cu²⁺","接 ＋ 端：從 Cu²⁺ 拉走電子","接 − 端：從 Cu²⁺ 拉走電子","接 ＋ 端：送電子給 Cu²⁺"],a:0,
+   h:"Cu²⁺ 變成 Cu，要得到還是失去電子？上一站：充電器哪一端把電子送出去？",
+   x:ul(["Cu²⁺ ＋ 2e⁻ → Cu，要得到電子。","電源的 − 端送出電子，所以那根碳棒接 − 端。","得到電子（還原）的電極是陰極；另一根接 ＋ 端，是陽極。"])},
+  {html:`<p class="note">圖上已標出陰極、陽極。</p>`,after:()=>C.set({lab:true})},
+  {q:"陰極附近，有哪些粒子「有機會」得到電子？",o:["Cu²⁺ 和 H₂O","只有 Cu²⁺","Cu²⁺ 和 SO₄²⁻","SO₄²⁻ 和 H₂O"],a:0,
+   h:"這是水溶液：除了溶質的離子，還有什麼粒子到處都是？帶負電的 SO₄²⁻ 會被陰極吸過去嗎？",
+   x:ul(["Cu²⁺ 帶正電，被陰極吸過來。","水溶液裡到處都是 H₂O，H₂O 也可以得到電子。","SO₄²⁻ 帶負電，往陽極跑。"])},
+  {html:`<h3 style="margin-top:14px">每個候選者如果得到電子，會變成什麼？</h3><div class="def">${ul(["Cu²⁺ ＋ 2e⁻ → Cu","2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻"])}</div><p class="note">判斷產物前，一定要先寫出「每個候選者反應後的產物」，選項才有依據。</p>`},
+  {q:"看上面兩條半反應：如果陰極由 Cu²⁺ 得到電子，碳棒上會析出{0}；如果由 H₂O 得到電子，會看到{1}冒出，附近的溶液變成{2}性。",
+   b:[{k:["銅","Cu"],bank:["Cu","H₂"],ans:"Cu"},{k:["H₂","氫氣","氫"],bank:["H₂","O₂"],ans:"H₂"},{k:["鹼"],bank:["鹼","酸"],ans:"鹼"}],
+   h:"看箭頭右邊的產物。OH⁻ 多了，溶液偏酸還是偏鹼？",x:ul(["Cu²⁺ 得到電子：析出紅褐色的銅。","H₂O 得到電子：產生 H₂ 氣泡，並產生 OH⁻，附近變鹼性。","兩種結果看起來完全不同，所以通電後一看就知道是誰搶到電子。"])},
+  {html:`<h3 style="margin-top:14px">先複習：電位的零點與意義</h3>`+def("標準氫電極與還原電位（相對電位實驗室第 ④ 站）",ul(["<b>零點</b>：標準氫電極 2H⁺ ＋ 2e⁻ ⇌ H₂，在 1 M、1 bar、25 °C 時定為 0 V。","<b>相對值</b>：其他半反應的標準還原電位，都是和標準氫電極比較得到的。","<b>越高（越正）</b>：箭頭左側的粒子越容易得到電子，被還原。","<b>越低（越負）</b>：箭頭右側的粒子越容易失去電子，被氧化。"]))},
+  {q:"Cu²⁺ ＋ 2e⁻ → Cu 的標準還原電位是 ＋0.34 V。這個數字代表什麼？",o:["和標準氫電極比，Cu²⁺ 較容易得到電子","Cu²⁺ 得到電子時放出 0.34 J 的能量","Cu 比 H₂ 更容易失去電子","不必和任何參考比較，就是 0.34 V"],a:0,
+   h:"相對電位實驗室第 ④ 站：電位是和誰比出來的？正值代表比零點高還是低？",
+   x:ul(["＋0.34 V 是和標準氫電極（0 V）比較的相對值。","比 0 高：Cu²⁺ 比 H⁺ 更容易得到電子；反過來說，Cu 比 H₂ 更不容易失去電子。","V 是每 1 C 電荷的能量（J/C），不是整個反應放出多少焦耳。"])},
+  {html:`<h3 style="margin-top:14px">誰比較容易得到電子？</h3><p>把兩個候選者標在電位刻度尺上（數值來自分頁 ①）：</p>${ladder(["Cu²⁺","H₂O(K)"],{hi:["Cu²⁺","H₂O(K)"]})}`},
+  {q:"上一站學過：外加電源要給能量，才能逼反應發生。陰極有兩條路可走，電源會先走哪一條？",o:["Cu²⁺ 得電子：需要的能量較少","H₂O 得電子：需要的能量較少","兩條路同時進行，各占一半","看哪一種粒子的數量比較多"],a:0,
+   h:"還原電位越高，代表那個粒子越「想要」電子，得到電子時放出的能量越多；電源要補的能量就越少。",
+   x:ul(["還原電位越高，越容易得到電子，電源要額外提供的能量越少。","Cu²⁺（＋0.34 V）比 H₂O（−0.83 V）高很多，所以陰極先走「Cu²⁺ 得電子」這條路。","就像水往低處流：反應會先走最省力的那一條。"])},
+  {q:"整理：還原電位越{0}，越容易得到電子。所以陰極由 Cu²⁺ 得到電子，產物是{1}。",
+   b:[{k:["高","大","正"],bank:["高","低"],ans:"高"},{k:["銅","Cu"],bank:["Cu","H₂"],ans:"Cu"}],
+   h:"看刻度尺：Cu²⁺ 在上面還是下面？",x:ul(["還原電位越高，越容易得到電子；陰極析出銅。"])},
+  {html:`<h3 style="margin-top:14px">陽極：誰會失去電子？</h3><p>陽極附近有 SO₄²⁻ 和 H₂O。SO₄²⁻ 中的 S 已經是最高氧化數 ＋6，很難再失去電子。H₂O 失去電子的半反應是：</p><div class="def">${ul(["2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻　（寫成還原方向：O₂ ＋ 4H⁺ ＋ 4e⁻ → 2H₂O，＋1.23 V）"])}</div>`},
+  {q:"陽極的產物最可能是什麼？附近的溶液會怎麼變？",o:["O₂，附近變酸性","SO₂，附近變鹼性","H₂，附近變鹼性","Cu，溶液不變"],a:0,
+   h:"陽極是「失去」電子的地方。上面的半反應產生了什麼氣體？還產生了什麼離子？",
+   x:ul(["陽極：2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻，產生氧氣。","同時產生 H⁺，陽極附近變酸性（第 ⑤ 站會用指示劑看到）。"])},
+  {html:`<h3 style="margin-top:14px">電源至少要給多少電壓？</h3>`+def("怎麼算最小外加電壓",ul(["<b>回想電池</b>（相對電位實驗室第 ② 站）：兩條半反應配成電池，電壓 ＝ 電位高的那條 − 電位低的那條。","<b>回想充電</b>（本實驗室第 ① 站）：要把反應倒著逼，外加電壓至少要等於那個電位差（手機要 ＞3.7 V）。","<b>電解也一樣</b>：陰極那條（被逼著得電子）和陽極那條（被逼著失電子）的電位差，就是電源至少要補的電壓。","<b>算法</b>：最小外加電壓 ＝ 陽極那條的還原電位 − 陰極那條的還原電位。","<b>延伸（看懂舊題目）</b>：有些題目用「氧化電位」，它就是還原電位的相反數（把反應式倒過來寫）。用哪一種算，答案都一樣；本實驗室一律只用還原電位。"]))+`<div class="def">${ul(["陰極：Cu²⁺ ＋ 2e⁻ → Cu　＋0.34 V","陰極（另一條路）：2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻　−0.83 V","陽極：O₂ ＋ 4H⁺ ＋ 4e⁻ → 2H₂O　＋1.23 V（實際往左進行）"])}</div>`},
+  {q:"用上面的半反應：如果陰極析出銅、陽極產生氧氣，電源至少要提供多少電壓？",o:["約 0.89 V","約 2.06 V","約 1.57 V","約 0.34 V"],a:0,
+   h:"陽極那條 − 陰極那條：1.23 − 0.34 ＝ ？",
+   x:ul(["1.23 − 0.34 ＝ 0.89 V。","如果陰極改由水得電子：1.23 −（−0.83）＝ 2.06 V，比較費力。","所以「還原電位最高的先得電子」，就是「電源最省能量的那一條路」。（實際還要多加一點電壓，第 ④ 站會談。）"])},
+  {html:`<p style="margin-top:10px">預測完了，通電看看。</p><button class="btn" id="go2">通電</button>`,wait:1,after:(d,nx)=>{$("go2").onclick=()=>{C.set({run:true});$("go2").disabled=true;nx();};}},
+  {html:`<div class="def">${ul(["陰極：Cu²⁺ ＋ 2e⁻ → Cu","陽極：2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻"])}</div><p class="note">圖中每一輪外電路流過 4 個電子，上方顯示「這一輪」兩極各產生多少。</p>`},
+  {q:"根據兩條半反應：外電路每流過 4 個電子，陰極析出{0}個 Cu，陽極產生{1}個 O₂。",
+   b:[{num:2,tol:0.01,ans:"2"},{num:1,tol:0.01,ans:"1"}],
+   h:"一個 Cu 要幾個電子？一個 O₂ 放出幾個電子？兩極流過的電子數一定相等。",
+   x:ul(["每個 Cu 需要 2 個電子，每個 O₂ 放出 4 個電子。","兩極流過的電子數相等，所以 Cu : O₂ ＝ 2 : 1。"])},
+  {q:"通電一段時間後，CuSO₄ 溶液的藍色越來越淡。為什麼？",o:["Cu²⁺ 在陰極被用掉，又沒有補充","SO₄²⁻ 在陽極被氧化成無色物質","水被電解掉，溶液變濃","碳棒溶解，把藍色蓋住"],a:0,
+   h:"藍色來自哪一種離子？它在陰極發生什麼事？陽極有沒有產生新的 Cu²⁺？",
+   x:ul(["藍色來自 Cu²⁺。","陰極一直把 Cu²⁺ 變成 Cu，陽極的碳棒和水都不會產生 Cu²⁺。","Cu²⁺ 越來越少，藍色越來越淡；同時陽極產生 H⁺，溶液越來越酸。"])},
+  {html:`<h3 style="margin-top:14px">換你挑溶液：在刻度尺上點出候選者</h3><p>每一杯都用兩根碳棒。步驟：①選一杯 → ②在刻度尺上點出陰極候選、陽極候選 → ③看系統算出的每一種組合需要的最小電壓 → ④依數據選兩極產物 → ⑤通電驗證。至少完成 3 杯，其中要包含 Na₂SO₄ 和熔融 NaCl。</p>
+   <div class="chips" id="solc">${["Na2SO4","AgNO3","KI","NaClm"].map(k=>`<button class="chip" data-s="${k}">${SOL[k].t}</button>`).join("")}</div><div id="pred2"></div><p class="note" id="done2"></p><h3 style="margin-top:12px">數據登記簿</h3><div class="scroll"><table id="log2"><tr><th>#</th><th>溶液</th><th>陰極候選</th><th>陽極候選</th><th>最小電壓</th><th>我的預測（陰／陽）</th><th>實際</th><th>結果</th></tr></table></div>`,wait:1,
+   after:(d,nx)=>{const done=new Set();let finished=false;const nm=k=>k.replace(/\((K|A)\)/,"");const ALL=["Ag⁺","Cu²⁺","H₂O(K)","Na⁺","K⁺","I⁻","H₂O(A)","Cl⁻"];
+    $("solc").onclick=e=>{const c=e.target.closest("[data-s]");if(!c)return;const k=c.dataset.s,S=SOL[k];C.set({sol:k,run:false});$("solc").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===c));
+     let mode="K";const mk={};
+     $("pred2").innerHTML=`<p><b>${S.t}</b>：溶液中有 ${S.cat}、${S.an}${S.water?"、H₂O":"（沒有水）"}。</p>
+     <div class="chips" id="md2"><button class="chip on" data-m="K">我在點：陰極候選（會得到電子）</button><button class="chip" data-m="A">我在點：陽極候選（會失去電子）</button></div>
+     <div id="lad2"></div><p class="note">刻度尺上都寫成得電子的方向。陰極候選看箭頭「左側」的粒子，陽極候選看箭頭「右側」的粒子。${S.note}</p>
+     <button class="btn" id="ck2">檢查候選者</button><div id="ckx"></div>`;
+     const draw=()=>{$("lad2").innerHTML=ladder(ALL,{click:true,mk});};draw();
+     $("md2").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;$("md2").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));};
+     $("lad2").onclick=e=>{const g=e.target.closest("[data-k]");if(!g)return;const key=g.dataset.k;mk[key]=mk[key]===mode?undefined:mode;if(!mk[key])delete mk[key];draw();};
+     $("ck2").onclick=()=>{const K=Object.keys(mk).filter(x=>mk[x]==="K"),A=Object.keys(mk).filter(x=>mk[x]==="A");
+      const miss=[...S.Kc.filter(x=>!K.includes(x)).map(x=>"陰極少了 "+nm(x)),...S.Ac.filter(x=>!A.includes(x)).map(x=>"陽極少了 "+nm(x))];
+      const extra=[...K.filter(x=>!S.Kc.includes(x)).map(x=>"陰極多了 "+nm(x)),...A.filter(x=>!S.Ac.includes(x)).map(x=>"陽極多了 "+nm(x))];
+      if(miss.length||extra.length){$("ckx").innerHTML=`<div class="fb bad"><b>再看一次</b>${ul([...miss,...extra,"提示：先看溶液裡有哪些粒子；陰極候選是會「得到」電子的（陽離子、H₂O 的左側），陽極候選是會「失去」電子的（陰離子、H₂O 的右側）。"])}</div>`;return;}
+      const rows=[];S.Kc.forEach(x=>S.Ac.forEach(y=>rows.push([x,y,+(HR[y].e-HR[x].e).toFixed(2)])));rows.sort((p,q)=>p[2]-q[2]);
+      const kP=[...new Set(S.Kc.map(x=>HR[x].p))],aP=[...new Set(S.Ac.map(x=>HR[x].p))];
+      $("ckx").innerHTML=`<div class="fb ok"><b>候選者正確！</b></div><p><b>數據：每一種組合需要的最小外加電壓</b>（陽極那條 − 陰極那條）</p><table style="width:100%"><tr><th>陰極得電子</th><th>陽極失電子</th><th>最小電壓</th></tr>${rows.map(([x,y,v])=>`<tr><td>${nm(x)} → ${HR[x].p}<br><span class="note">${HR[x].e.toFixed(2)} V</span></td><td>${nm(y)} → ${HR[y].p}<br><span class="note">＋${HR[y].e.toFixed(2)} V</span></td><td><b>${HR[y].e.toFixed(2)} − (${HR[x].e.toFixed(2)})<br>＝ ${v.toFixed(2)} V</b></td></tr>`).join("")}</table>
+       <p>依據數據選產物：陰極 <select id="pk" style="font-size:16px"><option value="">選</option>${kP.map(o=>`<option>${o}</option>`).join("")}</select>　陽極 <select id="pa" style="font-size:16px"><option value="">選</option>${aP.map(o=>`<option>${o}</option>`).join("")}</select></p><button class="btn" id="vf">通電驗證</button><div id="vfx"></div>`;
+      $("vf").onclick=()=>{const pk=$("pk").value,pa=$("pa").value;if(!pk||!pa){$("vfx").innerHTML=`<p class="note">兩極都要先預測。</p>`;return;}
+       C.set({run:true});const okK=pk===HR[S.K].p,okA=pa===HR[S.A].p;report(mkmeta("預測產物："+S.t),"預測產物："+S.t,{kind:"predict"},[{v:[pk,pa],ok:okK&&okA,at:Date.now()}],okK&&okA?"first":"later");
+       $("vfx").innerHTML=def(okK&&okA?"預測正確！":"和預測不一樣，看看原因",ul([...solWhy(S),`最省電的組合：${HR[S.K].eq}＋${HR[S.A].eq}，只需 ${rows[0][2].toFixed(2)} V。`]));
+       $("log2").insertAdjacentHTML("beforeend",`<tr><td>${$("log2").rows.length}</td><td>${S.t}</td><td>${S.Kc.map(nm).join("、")}</td><td>${S.Ac.map(nm).join("、")}</td><td>${rows[0][2].toFixed(2)} V</td><td>${pk}／${pa}</td><td>${HR[S.K].p}／${HR[S.A].p}</td><td>${okK&&okA?"✓":"✗"}</td></tr>`);
+       done.add(k);$("done2").textContent=`已完成：${[...done].map(x=>SOL[x].t).join("、")}`;
+       if(!finished&&done.size>=3&&done.has("Na2SO4")&&done.has("NaClm")){finished=true;nx();}};};};}},
+  {q:"Na₂SO₄ 水溶液電解時，陰極產生 H₂，而熔融 NaCl 電解時，陰極卻得到鈉。差別的關鍵是什麼？",o:["有沒有水：有水時水比 Na⁺ 先得電子","有沒有硫酸根：硫酸根會阻擋 Na⁺","溫度高低：高溫時 Na⁺ 才會得電子","電極材料：熔融時要換成金屬電極"],a:0,
+   h:"比較兩杯陰極的候選者。熔融 NaCl 裡有 H₂O 嗎？",
+   x:ul(["水溶液：H₂O（−0.83 V）比 Na⁺（−2.71 V）容易得電子，產生 H₂。","熔融態：沒有水，只剩 Na⁺ 可以得電子，所以得到鈉。","工業上製造鈉、鎂、鋁這類活潑金屬，都要電解熔融態，不能用水溶液。"])},
+  {q:"整理規則：陰極由還原電位最{0}的粒子先得到電子；陽極由還原電位最{1}的粒子先失去電子。",
+   b:[{k:["高","大"],bank:["高","低"],ans:"高"},{k:["低","小"],bank:["低","高"],ans:"低"}],
+   h:"看刻度尺：陰極選最上面的候選者，陽極選最下面的候選者。",
+   x:ul(["陰極：刻度尺上「最高」的候選者先得到電子。","陽極：刻度尺上「最低」的候選者先失去電子。","兩者合起來，就是電源最省能量的組合。"])},
+  {html:def("原理整理：誰先搶到電子",ul(["<b>列候選者</b>：陰極是陽離子和 H₂O，陽極是陰離子和 H₂O（熔融態沒有水）。","<b>寫產物</b>：每個候選者反應後變成什麼，先寫出半反應。","<b>看刻度尺</b>：陰極選還原電位最高者，陽極選最低者。","<b>原因</b>：這個組合需要的外加電壓最小，電源最省能量。","<b>數量</b>：兩極流過的電子數相等，產物數量比由半反應的電子數決定。"]))},
+  close("陰極看刻度尺最高者、陽極看最低者，這就是電源最省能量的反應組合；水溶液要把 H₂O 列進候選者。","原理練好了，真的要把鐵湯匙鍍成金湯匙！這次陽極不一定是碳棒：如果陽極是金屬，它自己會不會也來搶著失去電子？")
+ ]);
+}});
+
+// ---------- 第 3 站：鍍金湯匙 ----------
+const AN={C:{t:"碳棒",col:"#4b5563"},Cu:{t:"銅棒",col:"#c2703d"},Au:{t:"純金棒",col:"#eab308"},K:{t:"K 金棒（金＋銅＋少量鉑）",col:"#d4a017"}};
+const SL={CuSO4:{t:"CuSO₄ 溶液",col:"#bfdbfe"},Gold:{t:"含金溶液（金以 AuCl₄⁻ 存在）",col:"#fef9c3"}};
+function plate(an,sl){// 回傳結果
+ const W=[["H₂O",1.23]];if(sl==="Gold")W.push(["Cl⁻",1.36]);
+ const Eau=sl==="Gold"?1.00:1.50;const metals=an==="Cu"?[["Cu",0.34]]:an==="Au"?[["Au",Eau]]:an==="K"?[["Cu",0.34],["Au",Eau]]:[];
+ const lowW=W.reduce((a,b)=>b[1]<a[1]?b:a);const dis=metals.filter(m=>m[1]<lowW[1]);
+ let anode,why=[],slime=[],gas=null;
+ if(dis.length){anode="陽極溶解";why.push(`陽極候選：${[...metals,...W].map(([n,e])=>`${n}（${e.toFixed(2)} V）`).join("、")}。`);why.push(`還原電位比 ${lowW[0]} 低的 ${dis.map(m=>m[0]).join("、")} 會先失去電子，溶進溶液。`);
+  metals.filter(m=>!dis.includes(m)).forEach(m=>slime.push(m[0]));if(an==="K")slime.push("Pt");}
+ else{gas=lowW[0]==="H₂O"?"O₂":"Cl₂";anode=gas;why.push(`陽極候選：${[...metals,...W].map(([n,e])=>`${n}（${e.toFixed(2)} V）`).join("、")}。`);why.push(`還原電位最低的是 ${lowW[0]}，由它失去電子，產生 ${gas}。`);}
+ const carbonGold=an==="C"&&sl==="Gold";
+ if(carbonGold){gas="Cl₂";anode="Cl₂";why.pop();why.push("依電位表應該是 H₂O 先失電子產生 O₂，但實驗上產生的是 Cl₂——和預測不同！原因留到第 ④ 站揭曉。");}
+ const cat=sl==="Gold"?"Au":"Cu";const cwhy=sl==="Gold"?"陰極候選：AuCl₄⁻（＋1.00 V）、Cu²⁺（若有，＋0.34 V）、H₂O（−0.83 V）。金的還原電位最高，只有金析出。":"陰極候選：Cu²⁺（＋0.34 V）、H₂O（−0.83 V）。Cu²⁺ 先得到電子，析出銅。";
+ let soln;const ion=sl==="Gold"?"金離子":"Cu²⁺";
+ if(!dis.length)soln=`${ion}只被陰極用掉、沒有補充，濃度越來越低。`;
+ else if(dis.length===1&&dis[0][0]===cat)soln=`陽極溶出多少 ${cat}，陰極就析出多少，${ion}濃度幾乎不變——這就是電鍍、精煉能長時間進行的原因。`;
+ else soln=`陽極溶出 ${dis.map(m=>m[0]).join("、")}，陰極只析出 ${cat}；${dis.some(m=>m[0]!==cat)?"不會析出的離子（例如 Cu²⁺）留在溶液裡越積越多。":""}`;
+ if(slime.length)why.push(`比較不活潑、沒溶解的 ${slime.join("、")} 從陽極脫落，沉到底下成為<b>陽極泥</b>。`);
+ return {anode,cat,why,cwhy,soln,slime:slime.length>0,dis:dis.length>0,gas,carbonGold};}
+function cell3(s){let an="Au",sl="Gold",run=false,t0=performance.now();
+ const bub=[...Array(8)].map((_,i)=>({dx:(i%4)*7-10,ph:i/8}));
+ const frame=now=>{const r=plate(an,sl),tt=(now-t0)/1000,k=run?Math.min(1,tt/6):0,S=SL[sl],A=AN[an];
+  let g=`<rect x="146" y="6" width="108" height="30" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="200" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">直流電源</text>
+  <circle cx="160" cy="21" r="9" fill="#fff" stroke="var(--neg)" stroke-width="2"/><text x="160" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="var(--neg)">−</text><circle cx="240" cy="21" r="9" fill="#fff" stroke="var(--pos)" stroke-width="2"/><text x="240" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="var(--pos)">＋</text>
+  <path d="M 146 21 H 110 V 80 M 254 21 H 290 V 80" fill="none" stroke="#374151" stroke-width="3"/>
+  <path d="M 50 110 V 290 H 350 V 110" fill="${S.col}" stroke="#64748b" stroke-width="3"/>`;
+  if(!r.dis&&run)g+=`<rect x="52" y="110" width="296" height="178" fill="#ffffff" opacity="${.6*k}"/>`;
+  // cathode spoon
+  g+=`<rect x="104" y="80" width="12" height="120" fill="#6b7280"/><ellipse cx="110" cy="235" rx="22" ry="38" fill="#6b7280"/>`;
+  if(run){const mc=r.cat==="Au"?"#eab308":"#c2703d";g+=`<rect x="${104-3*k}" y="140" width="${12+6*k}" height="60" fill="${mc}" opacity="${k}"/><ellipse cx="110" cy="235" rx="${22+3*k}" ry="${38+3*k}" fill="${mc}" opacity="${k}"/>`;}
+  // anode
+  const w=r.dis&&run?20-10*k:20;g+=`<rect x="${290-w/2}" y="80" width="${w}" height="200" fill="${A.col}" stroke="#374151"/>`;
+  if(r.slime&&run)for(let i=0;i<10;i++){const f=Math.min(1,k*1.4-i*.05);if(f>0)g+=`<circle cx="${278+(i*7)%26}" cy="${150+130*f}" r="3" fill="#57534e"/>`;}
+  if(r.gas&&run)g+=bub.map(b=>{const f=((tt*0.35+b.ph)%1);return `<circle cx="${304+b.dx}" cy="${270-150*f}" r="${3+2*f}" fill="${r.gas==="Cl₂"?"#bef264":"#fff"}" stroke="#64748b" opacity="${1-f*.6}"/>`;}).join("");
+  g+=`<rect x="52" y="110" width="296" height="178" fill="${S.col}" opacity=".5"/><line x1="50" y1="110" x2="350" y2="110" stroke="#64748b" stroke-dasharray="4 3"/>`;
+  if(run){const f=(tt%3)/3,ion=r.cat==="Au"?"金離子":"Cu²⁺",x0=r.dis?272:215,x=x0-(x0-126)*Math.min(1,f/.8);
+   if(f<.8)g+=`<text x="${x}" y="205" text-anchor="middle" font-size="13" font-weight="900" fill="var(--pos)">${ion}</text>`;else g+=`<text x="128" y="205" font-size="13" font-weight="900" fill="${r.cat==="Au"?"#a16207":"#9a3412"}">${r.cat}</text>`;
+   if(an==="K"&&sl==="Gold"){const n=Math.min(6,Math.floor(tt/3));for(let i=0;i<n;i++)g+=`<text x="${200+(i%3)*24}" y="${150+Math.floor(i/3)*26}" font-size="11" font-weight="700" fill="var(--pos)" opacity=".8">Cu²⁺</text>`;
+    if(f<.6)g+=`<text x="${272-50*(f/.6)}" y="240" text-anchor="middle" font-size="12" font-weight="900" fill="var(--pos)">Cu²⁺</text>`;}}
+  g+=`<text x="94" y="100" text-anchor="end" font-size="13" font-weight="900" fill="var(--ink)">陰極：鐵湯匙</text><text x="306" y="100" font-size="13" font-weight="900" fill="var(--ink)">陽極：${A.t.split("（")[0]}</text>
+  <text x="200" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${S.t}</text>`;
+  if(r.slime&&run&&k>.6)g+=`<text x="300" y="284" text-anchor="middle" font-size="12" font-weight="700" fill="#57534e">陽極泥</text>`;
+  if(run){const f=(tt*0.25)%1;const pL=f<.5?[146-36*(f*2),21]:[110,21+59*((f-.5)*2)];const pR=f<.5?[290,80-59*(f*2)]:[290-36*((f-.5)*2),21];g+=`<circle cx="${pL[0]}" cy="${pL[1]}" r="6" fill="var(--neg)"/><circle cx="${pR[0]}" cy="${pR[1]}" r="6" fill="var(--neg)"/>`;}
+  s.innerHTML=g;requestAnimationFrame(frame);};
+ s.setAttribute("viewBox","0 0 400 315");requestAnimationFrame(frame);
+ return {set(o){if(o.an)an=o.an;if(o.sl)sl=o.sl;if(o.run!==undefined){run=o.run;t0=performance.now();}}};}
+
+ST.push({t:"③ 鍍金湯匙",render(m){
+ m.innerHTML=`<div class="grid"><div class="card stick figbox"><h2>電鍍槽</h2>
+ <div class="fig" style="min-height:0;aspect-ratio:400/315"><svg id="c3" role="img" aria-label="電鍍槽示意圖：鐵湯匙接電源負極，金屬棒接正極"></svg></div>
+ <p class="note">鐵湯匙接電源 − 端（陰極），右邊的棒子接 ＋ 端（陽極）。</p></div>
+ <div class="card"><h2>終於要正式上場了！</h2><div class="os">幸好前面有乖乖把原理學好。</div><p>眼前的材料有一支鐵湯匙，還有一杯含金溶液（金以 AuCl₄⁻ 的形式存在）。在忙著接電線之前，我們不妨先偷個懶，試想一個更省事的做法——</p>
+ <p><b>這一站會用到的標準還原電位（刻度尺）</b></p>${ladder(["Au3","Cl⁻","H₂O(A)","Pt","AuCl","CuA","Fe","H₂O(K)"])}<p class="note">金在含 Cl⁻ 的溶液裡以 AuCl₄⁻ 存在，電位是 ＋1.00 V；在不含 Cl⁻ 的溶液（例如 CuSO₄）裡是 Au³⁺，＋1.50 V。</p><div id="flow3"></div></div></div>`;
+ const C=cell3($("c3"));
+ chain($("flow3"),[
+  {q:"偷懶的做法：不接電源，直接把鐵湯匙泡進含金溶液。會發生什麼事？",o:["鐵自己把金置換出來，但鍍層鬆散","什麼都不會發生，一定要通電","湯匙表面長出又亮又牢的金層","金離子會把湯匙變成純金湯匙"],a:0,
+   h:"分頁 ①：Fe（−0.44 V）和金（＋1.00 V）配在一起，是不是一個會自己發生的電池反應？",
+   x:ul(["鐵的電位比金低很多，鐵會自己失去電子、溶解，金離子得到電子析出：會自己發生。","但反應太快、沒有控制，析出的金又鬆又散，一擦就掉，鐵湯匙還被溶掉一些。","所以要用電解：由外加電源控制速率，金才會一層一層緊密地鍍上去。（工業上還會用讓金離子較難被置換的溶液。）"])},
+  {html:`<p style="margin-top:10px">改用電解：鐵湯匙接 − 端當陰極。先試試陽極用<b>碳棒</b>。</p>`,after:()=>C.set({an:"C",sl:"CuSO4"})},
+  {q:"第 ② 站用碳棒當陽極電解 CuSO₄，藍色越來越淡，因為 Cu²⁺ 只被用掉、沒有補充。如果用碳棒當陽極鍍金，會遇到什麼問題？",o:["金離子越用越少，要一直補充","碳棒會溶解，把溶液弄髒","湯匙會鍍上一層碳，不是金","完全不會遇到任何問題"],a:0,
+   h:"碳棒不參與反應。陰極一直把金離子變成金，溶液裡的金離子從哪裡補充？",
+   x:ul(["碳棒不參與反應，陰極一直用掉金離子，卻沒有補充。","溶液越來越稀，鍍金越來越慢，還要一直加昂貴的金溶液。"])},
+  {html:`<h3 style="margin-top:14px">把陽極換成金棒</h3><div class="os">如果陽極自己會溶出金離子，不就可以一邊用、一邊補？</div>`,after:()=>C.set({an:"Au",sl:"Gold",run:false})},
+  {q:"陽極換成金棒後，陽極附近「有機會失去電子」的候選者有哪些？",o:["金棒本身的 Au、H₂O、Cl⁻","只有 H₂O 和 Cl⁻","只有金棒本身的 Au","AuCl₄⁻ 和 H₂O"],a:0,
+   h:"第 ② 站只看溶液裡的粒子，因為碳棒不反應。這次電極是金屬：金屬原子能不能失去電子？",
+   x:ul(["溶液裡的 H₂O、Cl⁻ 是候選者。","<b>電極本身</b>的金原子也能失去電子，也是候選者。","AuCl₄⁻ 裡的金已經是 ＋3，是要「得到」電子的，屬於陰極候選。"])},
+  {html:`<p style="margin-top:10px">三個候選者「失去電子」的半反應，以及它們在刻度尺上的位置（還原方向的電位）：</p><div class="def">${ul(["Au ＋ 4Cl⁻ → AuCl₄⁻ ＋ 3e⁻　（＋1.00 V）","2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻　（＋1.23 V）","2Cl⁻ → Cl₂ ＋ 2e⁻　（＋1.36 V）"])}</div>${ladder(["Cl⁻","H₂O(A)","AuCl"])}`},
+  {q:"第 ② 站的規則：陽極由還原電位最{0}的候選者先失去電子。三者中最低的是{1}。",
+   b:[{k:["低","小"],bank:["低","高"],ans:"低"},{k:["Au","金","金棒","AuCl₄⁻","AuCl4-"],bank:["Au（金棒）","H₂O","Cl⁻"],ans:"Au（金棒）"}],
+   h:"看刻度尺：三個候選者誰最下面？",
+   x:ul(["Au（＋1.00）＜ H₂O（＋1.23）＜ Cl⁻（＋1.36）。"])},
+  {q:"所以通電後，金棒會發生什麼事？",o:["金棒溶解，變成 AuCl₄⁻ 進入溶液","金棒變粗，表面長出更多金","金棒不變，陽極冒出 O₂","金棒不變，陽極冒出 Cl₂"],a:0,
+   h:"金棒的 Au 失去電子以後，變成什麼？",
+   x:ul(["陽極：Au ＋ 4Cl⁻ → AuCl₄⁻ ＋ 3e⁻，金棒溶解。","陰極：AuCl₄⁻ ＋ 3e⁻ → Au ＋ 4Cl⁻，金鍍在湯匙上。","陽極溶出多少金，陰極就析出多少金：溶液裡的金不會變少。"])},
+  {html:`<p style="margin-top:10px">現在通電看看：純金棒當陽極、鐵湯匙當陰極。</p><button class="btn" id="go3">通電</button>`,wait:1,after:(d,nx)=>{C.set({an:"Au",sl:"Gold"});$("go3").onclick=()=>{C.set({run:true});$("go3").disabled=true;nx();};}},
+  {html:`<p class="note">觀察：湯匙慢慢變金色，金棒慢慢變細，溶液顏色不變。</p><div class="os">純金棒也好貴……手邊只有一條不純的 K 金項鍊，可以拿來當陽極嗎？</div>`},
+  {html:`<h3 style="margin-top:14px">換你組電鍍槽：先預測、再通電</h3><p>選陽極和溶液（陰極都是鐵湯匙），先預測再按「通電驗證」。至少完成 3 組，其中要包含「純金棒＋含金溶液」以外的 <b>K 金棒＋含金溶液</b>。</p>
+   <p><b>陽極</b></p><div class="chips" id="an3">${Object.entries(AN).map(([k,v])=>`<button class="chip" data-a="${k}">${v.t}</button>`).join("")}</div>
+   <p><b>溶液</b></p><div class="chips" id="sl3">${Object.entries(SL).map(([k,v])=>`<button class="chip" data-l="${k}">${v.t}</button>`).join("")}</div><div id="pr3"></div><p class="note" id="dn3"></p><h3 style="margin-top:12px">數據登記簿</h3><div class="scroll"><table id="log3"><tr><th>#</th><th>陽極</th><th>溶液</th><th>我的預測（陽／陰／濃度）</th><th>實際</th><th>結果</th></tr></table></div>`,wait:1,
+   after:(d,nx)=>{let an=null,sl=null;const done=new Set();let fin=false;
+    const draw=()=>{$("an3").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.a===an));$("sl3").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c.dataset.l===sl));
+     if(!an||!sl)return;C.set({an,sl,run:false});const r=plate(an,sl);
+     $("pr3").innerHTML=`<p>陽極：<select id="pa3" style="font-size:16px"><option value="">選</option><option>陽極溶解</option><option>O₂</option><option>Cl₂</option></select>　陰極：<select id="pk3" style="font-size:16px"><option value="">選</option><option>Cu</option><option>Au</option><option>H₂</option></select></p>
+     <p>溶液中原本的金屬離子：<select id="ps3" style="font-size:16px"><option value="">選</option><option value="down">越來越少</option><option value="same">幾乎不變</option></select></p><button class="btn" id="vf3">通電驗證</button><div id="vx3"></div>`;
+     $("vf3").onclick=()=>{const pa=$("pa3").value,pk=$("pk3").value,ps=$("ps3").value;if(!pa||!pk||!ps){$("vx3").innerHTML=`<p class="note">三項都要先預測。</p>`;return;}
+      C.set({run:true});const sAns=r.dis&&!(an==="K"&&false)?"same":"down";const okS=(r.dis?"same":"down")===ps;const ok=pa===r.anode&&pk===r.cat&&okS;
+      report(mkmeta("鍍金預測："+an+"+"+sl),"鍍金預測："+AN[an].t+"＋"+SL[sl].t,{kind:"predict"},[{v:[pa,pk,ps],ok,at:Date.now()}],ok?"first":"later");
+      $("vx3").innerHTML=def(ok?"預測正確！":"和預測不一樣，看看原因",ul([`<b>陽極：${r.anode}</b>`,...r.why,`<b>陰極：${r.cat}</b>　${r.cwhy}`,`<b>溶液</b>：${r.soln}`]));
+      done.add(an+sl);$("dn3").textContent=`已完成 ${done.size} 組`;const sv={down:"越來越少",same:"幾乎不變"};$("log3").insertAdjacentHTML("beforeend",`<tr><td>${$("log3").rows.length}</td><td>${AN[an].t.split("（")[0]}</td><td>${SL[sl].t.split("（")[0]}</td><td>${pa}／${pk}／${sv[ps]}</td><td>${r.anode}／${r.cat}／${r.dis?"幾乎不變":"越來越少"}</td><td>${ok?"✓":"✗"}</td></tr>`);if(!fin&&done.size>=3&&done.has("KGold")){fin=true;nx();}};};
+    $("an3").onclick=e=>{const c=e.target.closest("[data-a]");if(c){an=c.dataset.a;draw();}};$("sl3").onclick=e=>{const c=e.target.closest("[data-l]");if(c){sl=c.dataset.l;draw();}};}},
+  {q:"用 K 金棒（金＋銅＋少量鉑）當陽極時，三種金屬各跑到哪裡？",o:["金和銅溶解；只有金析出；鉑成陽極泥","三種金屬都溶解，也都析出在湯匙上","只有金溶解，銅和鉑都成為陽極泥","金、銅都析出在湯匙上，鉑留在溶液"],a:0,
+   h:"陽極：還原電位比 Au（＋1.00）低的會溶解，比它高的不溶。陰極：溶液裡誰的還原電位最高？",
+   x:ul(["陽極：Cu（＋0.34）、Au（＋1.00）溶解；Pt（＋1.18）比較不活潑，不溶解，脫落成<b>陽極泥</b>。","陰極：金的還原電位最高，只有金析出；Cu²⁺ 留在溶液裡。","所以不純的 K 金，可以經由電解變成純金：這就是<b>電解精煉</b>。課本的粗銅精煉也是同一個道理，陽極泥裡還能回收金、銀等貴金屬。"])},
+  {q:"電鍍、精煉都要用和鍍層「同一種金屬」當陽極。最主要的好處是什麼？",o:["溶液中的金屬離子濃度幾乎不變","陽極比較便宜，可以省錢","這樣才不需要外加電源","陽極不會失去電子，比較耐用"],a:0,
+   h:"比較碳棒陽極和金棒陽極時，溶液的變化。",
+   x:ul(["陽極溶出多少金屬離子，陰極就析出多少，溶液濃度幾乎不變，可以長時間穩定電鍍。","還是要外加電源：電鍍是電解，不會自己發生。"])},
+  {html:def("原理整理：電極也是候選者",ul(["<b>活性電極</b>：陽極若是金屬，金屬本身也是「失去電子」的候選者；還原電位比水、陰離子低就會溶解。","<b>惰性電極</b>：碳棒、鉑不參與反應，只提供電子進出的地方。","<b>電鍍</b>：鍍件接 − 端（陰極），鍍層金屬當陽極，溶液含同一種金屬離子。","<b>精煉</b>：不純金屬當陽極；較活潑的雜質溶進溶液、較不活潑的成陽極泥，陰極只析出純金屬。"]))},
+  close("陽極是金屬時，電極本身也會搶著失去電子：電鍍、精煉就是靠這一點。鐵湯匙終於變成金湯匙了！","自組電鍍槽時，碳棒＋含金溶液的陽極產生 Cl₂，和電位表的預測（O₂）不同。電位表為什麼會失準？")
+ ]);
+}});
+
+
+// ---------- 通用電解槽（第 ④～⑥ 站） ----------
+function ecell(s){let c={col:"#e0f2fe",title:"",ions:[],water:1,anL:"碳棒",caL:"碳棒",run:false,cloudK:null,cloudA:null,bubK:null,bubA:null,membrane:false,base:null};let t0=performance.now();
+ const bub=[...Array(10)].map((_,i)=>({dx:(i%5)*6-12,ph:i/10}));
+ const frame=now=>{const tt=(now-t0)/1000,k=c.run?Math.min(1,tt/5):0;
+  let g=`<rect x="146" y="6" width="108" height="30" rx="6" fill="#e0f2fe" stroke="#0369a1" stroke-width="2"/><text x="200" y="26" text-anchor="middle" font-size="14" font-weight="700" fill="#075985">直流電源</text>
+  <circle cx="160" cy="21" r="9" fill="#fff" stroke="var(--neg)" stroke-width="2"/><text x="160" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="var(--neg)">−</text><circle cx="240" cy="21" r="9" fill="#fff" stroke="var(--pos)" stroke-width="2"/><text x="240" y="26" text-anchor="middle" font-size="16" font-weight="900" fill="var(--pos)">＋</text>
+  <path d="M 146 21 H 110 V 80 M 254 21 H 290 V 80" fill="none" stroke="#374151" stroke-width="3"/>
+  <path d="M 50 110 V 290 H 350 V 110" fill="${c.base||c.col}" stroke="#64748b" stroke-width="3"/>`;
+  g+=`<defs><clipPath id="bk${s.id}"><rect x="52" y="110" width="296" height="178"/></clipPath></defs><g clip-path="url(#bk${s.id})">`;
+  if(c.cloudK&&c.run)g+=`<ellipse cx="110" cy="200" rx="${20+50*k}" ry="${30+55*k}" fill="${c.cloudK}" opacity="${.75*k}"/>`;
+  if(c.cloudA&&c.run)g+=`<ellipse cx="290" cy="200" rx="${20+50*k}" ry="${30+55*k}" fill="${c.cloudA}" opacity="${.75*k}"/>`;
+  g+=`</g>`;
+  if(c.membrane)g+=`<line x1="200" y1="112" x2="200" y2="288" stroke="#0f766e" stroke-width="4" stroke-dasharray="8 5"/><text x="200" y="128" text-anchor="middle" font-size="11" font-weight="700" fill="#0f766e">離子交換膜</text>`;
+  g+=`<rect x="100" y="80" width="20" height="200" fill="#4b5563"/><rect x="280" y="80" width="20" height="200" fill="#4b5563"/><rect x="52" y="110" width="296" height="178" fill="${c.base||c.col}" opacity=".45"/><line x1="50" y1="110" x2="350" y2="110" stroke="#64748b" stroke-dasharray="4 3"/>`;
+  const bb=(x,cols)=>bub.map((b,i)=>{const f=((tt*0.35+b.ph)%1);return `<circle cx="${x+b.dx+(x>200?14:-2)}" cy="${270-150*f}" r="${3+2*f}" fill="${cols[i%cols.length]}" stroke="#64748b" stroke-width="1" opacity="${1-f*.5}"/>`;}).join("");
+  if(c.run&&c.bubK)g+=bb(110,c.bubK);if(c.run&&c.bubA)g+=bb(290,c.bubA);
+  c.ions.forEach((n,i)=>{const [t,ch]=n;const x0=[160,240,180,220,150,250][i%6],y=[150,170,200,230,255,140][i%6];let x=x0;if(c.run){x=x0+(ch==="+"?-1:1)*((tt*12+i*20)%40);}g+=`<text x="${x}" y="${y}" text-anchor="middle" font-size="13" font-weight="700" fill="${ch==="+"?"var(--pos)":"var(--neg)"}">${t}</text>`;});
+  if(c.water)g+=`<text x="200" y="282" text-anchor="middle" font-size="12" fill="var(--mute)">（到處都是 H₂O）</text>`;
+  g+=`<text x="94" y="100" text-anchor="end" font-size="13" font-weight="900" fill="var(--ink)">陰極：${c.caL}</text><text x="306" y="100" font-size="13" font-weight="900" fill="var(--ink)">陽極：${c.anL}</text><text x="200" y="306" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${c.title}</text>`;
+  if(c.run){const f=(tt*0.25)%1;const pL=f<.5?[146-36*(f*2),21]:[110,21+59*((f-.5)*2)];const pR=f<.5?[290,80-59*(f*2)]:[290-36*((f-.5)*2),21];g+=`<circle cx="${pL[0]}" cy="${pL[1]}" r="6" fill="var(--neg)"/><circle cx="${pR[0]}" cy="${pR[1]}" r="6" fill="var(--neg)"/>`;}
+  s.innerHTML=g;requestAnimationFrame(frame);};
+ s.setAttribute("viewBox","0 0 400 315");requestAnimationFrame(frame);
+ return {set(o){const r=o.run!==undefined;Object.assign(c,o);if(r)t0=performance.now();}};}
+const figCard=(id,h)=>`<div class="card stick figbox"><h2>${h}</h2><div class="fig" style="min-height:0;aspect-ratio:400/315"><svg id="${id}" role="img" aria-label="${h}示意圖"></svg></div><p class="note">紅字是陽離子，藍字是陰離子；白色氣泡 H₂ 或 O₂，黃綠色氣泡 Cl₂。</p></div>`;
+const W="#ffffff",G="#bef264";
+
+// ---------- 第 4 站：預測失準了 ----------
+ST.push({t:"④ 預測失準了",render(m){
+ m.innerHTML=`<div class="grid">${figCard("c4","食鹽水電解")}<div class="card"><h2>電位表也會失準？</h2><p>第 ③ 站自組電鍍槽時，碳棒＋含金溶液的陽極冒出的是 Cl₂，不是電位表預測的 O₂。課本最有名的例子也是這樣：電解<b>濃食鹽水</b>。</p><div id="flow4"></div></div></div>`;
+ const C=ecell($("c4"));C.set({title:"NaCl 水溶液（碳棒）",col:"#f1f5f9",ions:[["Na⁺","+"],["Cl⁻","−"],["Na⁺","+"],["Cl⁻","−"]],run:false});
+ chain($("flow4"),[
+  {html:`<p>用碳棒電解 NaCl 水溶液，陽極的兩個候選者：</p><div class="def">${ul(["2Cl⁻ → Cl₂ ＋ 2e⁻　（＋1.36 V）","2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻　（＋1.23 V）"])}</div>${ladder(["Cl⁻","H₂O(A)"],{hi:["Cl⁻","H₂O(A)"]})}`},
+  {q:"依第 ② 站的規則（陽極由刻度尺上最低的先失去電子），陽極應該產生什麼？",o:["O₂：H₂O 的還原電位較低","Cl₂：Cl⁻ 的還原電位較高","Na：Na⁺ 會失去電子","H₂：H₂O 會失去電子"],a:0,
+   h:"陽極：還原電位最「低」的先失去電子。",x:ul(["依規則：H₂O（＋1.23）比 Cl⁻（＋1.36）低，應該由 H₂O 失去電子，產生 O₂。","下面看看實驗數據。"])},
+  {html:`<h3 style="margin-top:14px">實驗數據</h3><div class="scroll"><table><tr><th>食鹽水濃度</th><th>陽極氣體</th></tr><tr><td>稀：約 3 g/L</td><td>Cl₂ 約占 61%，其餘大多是 O₂</td></tr><tr><td>濃：約 305 g/L（接近飽和）</td><td>幾乎全是 Cl₂，O₂ 只占 0.1～0.2%</td></tr></table></div><p class="note">數據來源：美國專利 US 8,075,751（稀食鹽水電解）、US 4,108,742（工業濃食鹽水電解）。</p><div class="chips" id="cc4"><button class="chip" data-c="d">通電：稀 NaCl</button><button class="chip" data-c="c">通電：濃 NaCl</button></div>`,
+   after:()=>{$("cc4").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;const d=b.dataset.c==="d";$("cc4").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
+    C.set({title:d?"稀 NaCl（約 3 g/L）":"濃 NaCl（約 305 g/L）",bubK:[W],bubA:d?[G,G,G,W,W,G,G,W,G,W]:[G],run:true});};}},
+  {q:"從數據看，下列哪一個說法最合理？",o:["濃度越高，Cl₂ 越多；稀時 O₂ 才變多","不論濃稀，產物都和電位表預測一樣","不論濃稀，陽極都只產生 Cl₂","濃度越高，O₂ 反而越多"],a:0,
+   h:"比較兩列：O₂ 的比例在稀、濃時各是多少？",
+   x:ul(["濃食鹽水幾乎全是 Cl₂；稀食鹽水才有較多 O₂，但 Cl₂ 仍超過一半。","不論哪一杯，都和「應該產生 O₂」的預測不符。"])},
+  {q:"分頁 ① 第 ① 站：電位表比較的是什麼？",o:["每單位電荷伴隨的能量，不管反應快慢","反應進行的快慢，不管能量多少","能量和快慢都有比較到","電極材料的價格高低"],a:0,
+   h:"回想「鈉和水反應很劇烈，電位卻比鈣不負」那一題。",
+   x:ul(["電位只比「能量」：每單位電荷伴隨多少能量。","能量上有利，不代表反應得快。"])},
+  {html:def("過電壓",ul(["在電極上產生 O₂ 的反應很慢，要比電位表的數值<b>多加一些電壓</b>才推得動。","這個額外需要的電壓，叫<b>過電壓</b>。","產生 Cl₂ 的反應比較快，過電壓小；所以實際上 Cl⁻ 搶先失去電子。","過電壓的大小和電極材料、電流大小都有關，高中不計算數值。"]))},
+  {q:"電位表比較的是反應的{0}；實際上哪個粒子先反應，還要看反應的{1}。",
+   b:[{k:["能量","電位能","能"],bank:["能量","快慢","質量","顏色"],ans:"能量"},{k:["快慢","速率","速度","快","慢"],bank:["快慢","能量","顏色","溫度"],ans:"快慢"}],
+   h:"這正是分頁 ① 開頭「活性 vs 電位」的那兩個詞。",
+   x:ul(["電位看能量，過電壓是「快慢」造成的額外門檻。","分頁 ① 的「活性看快慢、電位看能量」，在電解這裡又出現了一次。"])},
+  {q:"為什麼食鹽水越濃，Cl₂ 的比例越高？",o:["Cl⁻ 越多，Cl⁻ 失去電子的反應越快","Cl⁻ 越多，水就不會失去電子","濃食鹽水裡沒有水分子了","濃度越高，O₂ 的電位越低"],a:0,
+   h:"粒子越多，在電極上反應的機會越多還是越少？分頁 ① 第 ④ 站也提過：濃度會讓平衡移動、電位改變。",
+   x:ul(["Cl⁻ 越多，碰到電極、失去電子的機會越多，產生 Cl₂ 的反應越快。","濃度改變也會讓 Cl₂/Cl⁻ 的電位變低，Cl⁻ 更容易失去電子。","水仍然存在，只是競爭不過 Cl⁻；稀溶液時 O₂ 的比例才變高。"])},
+  {html:def("原理整理：預測和實際不同時",ul(["<b>電位表</b>：判斷能量上誰最有利，是預測的第一步。","<b>過電壓</b>：產生 O₂（以及 H₂）在電極上較慢，需要額外電壓；Cl₂ 較快。","<b>濃度</b>：Cl⁻ 越濃，越容易產生 Cl₂。","<b>高中常考的例外</b>：濃 NaCl、CuCl₂ 等含高濃度 Cl⁻ 的溶液，以惰性電極電解時陽極產生 Cl₂。"]))},
+  close("電位表看能量，實際產物還受反應快慢影響：O₂ 的過電壓大，所以濃食鹽水的陽極產生 Cl₂。","陽極產生 Cl₂，陰極產生 H₂。兩極附近的溶液，酸鹼性會怎麼變？")
+ ]);
+}});
+
+// ---------- 第 5 站：溶液怎麼變 ----------
+ST.push({t:"⑤ 溶液怎麼變",render(m){
+ m.innerHTML=`<div class="grid">${figCard("c5","加了指示劑的電解槽")}<div class="card"><h2>兩極附近的顏色</h2><p>在 Na₂SO₄ 溶液中加入 <b>BTB 指示劑</b>，用碳棒電解。BTB 的顏色隨 pH 改變：</p>
+ <svg viewBox="0 0 360 74" style="width:100%;max-width:420px;display:block;margin:4px auto" role="img" aria-label="BTB 變色範圍：pH 6.0 以下黃色，6.0 到 7.6 綠色，7.6 以上藍色"><defs><linearGradient id="btb" x1="0" x2="1"><stop offset="0" stop-color="#facc15"/><stop offset=".43" stop-color="#facc15"/><stop offset=".5" stop-color="#4ade80"/><stop offset=".57" stop-color="#4ade80"/><stop offset=".64" stop-color="#60a5fa"/><stop offset="1" stop-color="#2563eb"/></linearGradient></defs>
+ <rect x="10" y="10" width="340" height="26" rx="6" fill="url(#btb)" stroke="#64748b"/>${[0,2,4,6,7.6,10,12,14].map(v=>`<line x1="${10+v/14*340}" y1="36" x2="${10+v/14*340}" y2="42" stroke="#334155"/><text x="${10+v/14*340}" y="54" text-anchor="middle" font-size="11" fill="var(--ink)">${v}</text>`).join("")}
+ <text x="70" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#a16207">黃（酸，pH＜6.0）</text><text x="165" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#15803d">綠（6.0～7.6）</text><text x="285" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#1d4ed8">藍（鹼，pH＞7.6）</text></svg><div id="flow5"></div></div></div>`;
+ const C=ecell($("c5"));C.set({title:"Na₂SO₄ ＋ BTB（中性：綠色）",base:"#bbf7d0",ions:[["Na⁺","+"],["SO₄²⁻","−"],["Na⁺","+"],["SO₄²⁻","−"]],run:false});
+ chain($("flow5"),[
+  {q:"陰極是 2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻。通電後，陰極附近會變成什麼顏色？",o:["藍色：產生 OH⁻，變鹼性","黃色：產生 H⁺，變酸性","綠色：仍是中性","無色：指示劑被分解"],a:0,
+   h:"產物裡有 OH⁻ 還是 H⁺？BTB 在鹼性是什麼顏色？",x:ul(["陰極產生 OH⁻，附近變鹼性，BTB 變藍色。"])},
+  {q:"陽極是 2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻。通電後，陽極附近會變成什麼顏色？",o:["黃色：產生 H⁺，變酸性","藍色：產生 OH⁻，變鹼性","綠色：仍是中性","紅色：SO₄²⁻ 被氧化"],a:0,
+   h:"產物裡有 H⁺ 還是 OH⁻？",x:ul(["陽極產生 H⁺，附近變酸性，BTB 變黃色。"])},
+  {html:`<button class="btn" id="go5">通電驗證</button>`,wait:1,after:(d,nx)=>{$("go5").onclick=()=>{C.set({cloudK:"#60a5fa",cloudA:"#facc15",bubK:[W],bubA:[W],run:true});$("go5").disabled=true;nx();};}},
+  {q:"通電一段時間後把溶液攪勻，顏色會變成什麼？整個反應其實是什麼？",o:["變回綠色：其實是電解水","維持藍色：Na⁺ 變成 NaOH","變成黃色：產生了硫酸","變成無色：指示劑耗盡"],a:0,
+   h:"陰極產生的 OH⁻ 和陽極產生的 H⁺，數目一樣多嗎？（看兩個半反應的電子數）",
+   x:ul(["電子數相同時，陰極產生的 OH⁻ 和陽極產生的 H⁺ 一樣多，攪勻後中和，變回綠色。","兩式相加：2H₂O → 2H₂ ＋ O₂，其實就是<b>電解水</b>。","Na₂SO₄ 本身沒有反應，只負責讓溶液導電。"])},
+  {q:"電解水時，陰極的 H₂ 和陽極的 O₂，體積比是{0}：1。",b:[{num:2,tol:0.01,ans:"2"}],
+   h:"2H₂O → 2H₂ ＋ O₂，同溫同壓下氣體體積比 ＝ 係數比。",x:ul(["H₂ : O₂ ＝ 2 : 1，陰極的氣體是陽極的兩倍。"])},
+  {html:`<p style="margin-top:10px">再換一杯：<b>濃 NaCl ＋ BTB</b>。</p><button class="btn" id="go5b">通電</button>`,wait:1,after:(d,nx)=>{$("go5b").onclick=()=>{C.set({title:"濃 NaCl ＋ BTB",base:"#bbf7d0",ions:[["Na⁺","+"],["Cl⁻","−"],["Na⁺","+"],["Cl⁻","−"]],cloudK:"#60a5fa",cloudA:"#f8fafc",bubK:[W],bubA:[G],run:true});$("go5b").disabled=true;nx();};}},
+  {q:"濃 NaCl 電解時，陰極附近變藍。陰極附近的溶液，主要成分變成什麼？",o:["NaOH：OH⁻ 和留下的 Na⁺","HCl：H⁺ 和留下的 Cl⁻","Na 金屬：Na⁺ 得到電子","NaClO：漂白水的成分"],a:0,
+   h:"陰極的半反應產生什麼離子？溶液裡原本還有哪一種陽離子？",
+   x:ul(["陰極：2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻，OH⁻ 和留下的 Na⁺ 合起來就是 NaOH 溶液。","陽極：2Cl⁻ → Cl₂ ＋ 2e⁻。Cl₂ 溶在水中會產生具漂白性的 HClO，所以陽極附近的指示劑會<b>褪色</b>，不是單純變黃。"])},
+  {html:def("原理整理：溶液怎麼變",ul(["<b>陰極由水反應</b>（產生 H₂）：附近產生 OH⁻，變鹼性。","<b>陽極由水反應</b>（產生 O₂）：附近產生 H⁺，變酸性。","<b>兩極都由水反應</b>：等於電解水，溶質只負責導電，濃度變大。","<b>陽極產生 Cl₂</b>：Cl₂ 溶於水有漂白性，指示劑會褪色。"]))},
+  close("看半反應的產物有 OH⁻ 還是 H⁺，就能判斷兩極附近的酸鹼性。濃食鹽水電解後，陰極附近得到 NaOH。","判斷產物要考慮的事越來越多：電極材料、有沒有水、刻度尺、例外、溶液變化。能不能整理成一套 SOP？沒有水的時候又會怎樣？")
+ ]);
+}});
+
+// ---------- 第 6 站：判斷 SOP ----------
+const BIG=[["Li⁺","IA","A",-3.04,"H₂"],["K⁺","IA","A",-2.93,"H₂"],["Ba²⁺","IIA","A",-2.90,"H₂"],["Ca²⁺","IIA","A",-2.87,"H₂"],["Na⁺","IA","A",-2.71,"H₂"],["Mg²⁺","IIA","A",-2.37,"H₂"],["Al³⁺","IIIA","A",-1.66,"H₂"],["Mn²⁺","VIIB","B",-1.18,"H₂"],["Zn²⁺","IIB","B",-0.76,"Zn"],["Fe²⁺","VIIIB","B",-0.44,"Fe"],["Cd²⁺","IIB","B",-0.40,"Cd"],["Co²⁺","VIIIB","B",-0.28,"Co"],["Ni²⁺","VIIIB","B",-0.25,"Ni"],["Sn²⁺","IVA","A",-0.14,"Sn"],["Pb²⁺","IVA","A",-0.13,"Pb"],["Bi³⁺","VA","A",0.31,"Bi"],["Cu²⁺","IB","B",0.34,"Cu"],["Ag⁺","IB","B",0.80,"Ag"],["Hg²⁺","IIB","B",0.85,"Hg"],["Au³⁺","IB","B",1.50,"Au"]];
+function bigTable(id,mode){let L=[...BIG];if(mode==="g")L.sort((a,b)=>a[2].localeCompare(b[2])||b[3]-a[3]);else L.sort((a,b)=>b[3]-a[3]);
+ const showE=mode==="e",showG=mode==="g";let prev=null;
+ $(id).innerHTML=`<tr><th>離子</th>${showG?"<th>族</th><th>A／B</th>":""}${showE?"<th>還原電位</th>":""}<th>陰極產物</th></tr>`+L.map(r=>{const line=showE&&prev&&prev[3]>=-0.83&&r[3]<-0.83;prev=r;return `<tr${line?' style="border-top:3px solid var(--pos)"':""}><td>${r[0]}</td>${showG?`<td>${r[1]}</td><td>${r[2]}</td>`:""}${showE?`<td>${r[3]>0?"＋":""}${r[3].toFixed(2)}</td>`:""}<td style="font-weight:900;color:${r[4]==="H₂"?"#0369a1":"#92400e"}">${r[4]}</td></tr>`;}).join("");}
+const treeSvg=()=>`<svg viewBox="0 0 360 520" style="width:100%;max-width:420px;display:block;margin:8px auto" role="img" aria-label="電解產物判斷決策樹">
+ <style>.bx{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.q{fill:#fff7ed;stroke:#b45309;stroke-width:2}.t{font-size:12px;fill:var(--ink)}.y{font-size:11px;font-weight:900;fill:#15803d}.n{font-size:11px;font-weight:900;fill:#b91c1c}</style>
+ <rect class="q" x="60" y="6" width="240" height="40" rx="10"/><text class="t" x="180" y="23" text-anchor="middle">① 陽極是活性金屬（Cu、Ag、Au⋯）？</text><text class="t" x="180" y="39" text-anchor="middle">（陰極材料不必考慮）</text>
+ <line x1="120" y1="46" x2="70" y2="80" stroke="var(--ink)"/><text class="y" x="80" y="64">是</text><rect class="bx" x="6" y="80" width="130" height="40" rx="8"/><text class="t" x="71" y="97" text-anchor="middle">陽極：電極自己溶解</text><text class="t" x="71" y="113" text-anchor="middle">（電鍍、精煉）</text>
+ <line x1="240" y1="46" x2="270" y2="80" stroke="var(--ink)"/><text class="n" x="262" y="64">否（惰性電極）</text>
+ <rect class="q" x="190" y="80" width="164" height="40" rx="10"/><text class="t" x="272" y="105" text-anchor="middle">② 有沒有水？</text>
+ <line x1="230" y1="120" x2="200" y2="158" stroke="var(--ink)"/><text class="n" x="186" y="142">沒有（熔融）</text><rect class="bx" x="100" y="158" width="150" height="48" rx="8"/><text class="t" x="175" y="177" text-anchor="middle">陰極：陽離子→金屬</text><text class="t" x="175" y="195" text-anchor="middle">陽極：陰離子→非金屬</text>
+ <line x1="320" y1="120" x2="320" y2="226" stroke="var(--ink)"/><text class="y" x="326" y="170">有</text>
+ <rect class="q" x="140" y="226" width="214" height="56" rx="10"/><text class="t" x="247" y="246" text-anchor="middle">③ 陰極：陽離子的還原電位</text><text class="t" x="247" y="262" text-anchor="middle">比 H₂O（−0.83 V）高嗎？</text><text class="t" x="247" y="276" text-anchor="middle">（口訣：B 族多半是，例外 Mn）</text>
+ <line x1="190" y1="282" x2="110" y2="314" stroke="var(--ink)"/><text class="y" x="130" y="300">是</text><rect class="bx" x="20" y="314" width="150" height="32" rx="8"/><text class="t" x="95" y="335" text-anchor="middle">析出金屬</text>
+ <line x1="300" y1="282" x2="290" y2="314" stroke="var(--ink)"/><text class="n" x="300" y="300">否</text><rect class="bx" x="200" y="314" width="150" height="32" rx="8"/><text class="t" x="275" y="335" text-anchor="middle">產生 H₂ ＋ OH⁻</text>
+ <rect class="q" x="60" y="366" width="240" height="56" rx="10"/><text class="t" x="180" y="386" text-anchor="middle">④ 陽極：有 I⁻、Br⁻，或濃 Cl⁻？</text><text class="t" x="180" y="402" text-anchor="middle">（SO₄²⁻、NO₃⁻ 不會反應）</text><text class="t" x="180" y="416" text-anchor="middle">（濃 Cl⁻ 是過電壓造成的例外）</text>
+ <line x1="120" y1="422" x2="95" y2="452" stroke="var(--ink)"/><text class="y" x="80" y="440">有</text><rect class="bx" x="20" y="452" width="150" height="32" rx="8"/><text class="t" x="95" y="473" text-anchor="middle">產生 I₂／Br₂／Cl₂</text>
+ <line x1="240" y1="422" x2="275" y2="452" stroke="var(--ink)"/><text class="n" x="262" y="440">沒有</text><rect class="bx" x="200" y="452" width="150" height="32" rx="8"/><text class="t" x="275" y="473" text-anchor="middle">產生 O₂ ＋ H⁺</text>
+ <text class="t" x="180" y="510" text-anchor="middle">⑤ 最後看溶液：H⁺、OH⁻、離子濃度怎麼變</text></svg>`;
+
+ST.push({t:"⑥ 判斷 SOP",render(m){
+ m.innerHTML=`<div class="grid">${figCard("c6s","電解槽")}<div class="card"><h2>從一大堆數據找出規律</h2><p>前面五站做了很多杯電解。這一站把所有結果放在一起，自己整理出一套判斷流程（SOP）。</p><div id="flow6s"></div></div></div>`;
+ const C=ecell($("c6s"));C.set({title:"各種金屬鹽水溶液（碳棒）",col:"#e0f2fe",ions:[["M⁺","+"],["X⁻","−"],["M⁺","+"],["X⁻","−"]],run:false});
+ chain($("flow6s"),[
+  {html:`<h3 style="margin-top:14px">步驟一：依還原電位排序，看陰極的大規律</h3><p>下表是用碳棒電解 20 種金屬鹽水溶液（一般濃度與條件）時，陰極的產物，已依還原電位由高到低排好。</p><div class="scroll"><table id="bigE"></table></div><p class="note">註：Mn²⁺ 在特殊條件下可電鍍出錳；一般條件下陰極產生 H₂。</p>`,after:()=>bigTable("bigE","e")},
+  {q:"表中紅線把結果分成兩半。紅線大約在多少 V？上下兩半各有什麼規律？",o:["約 −0.83 V；以上析出金屬，以下產生 H₂","約 0 V；以上產生 H₂，以下析出金屬","約 −2.0 V；以上析出金屬，以下產生 O₂","沒有規律，每種離子都要個別背"],a:0,
+   h:"紅線附近的兩個數字是多少？第 ② 站：水得電子的電位是多少？",
+   x:ul(["紅線就在 H₂O 得電子的 −0.83 V。","還原電位比水高的金屬離子，比水更容易得到電子 → 析出金屬。","比水低的 → 水先得到電子 → 產生 H₂。"])},
+  {html:`<h3 style="margin-top:14px">步驟二：電極要不要考慮？</h3>`},
+  {q:"同一杯 CuSO₄ 溶液，陰極換成銅棒、鐵棒或碳棒，陰極的產物會改變嗎？",o:["不會：陰極材料不參與反應","會：陰極的金屬會溶進溶液","會：陰極的金屬會得到電子","會：鐵棒會讓陰極產生 H₂"],a:0,
+   h:"陰極是「得到」電子的地方。電極上的金屬原子已經是電中性的金屬，還能再得到電子、被還原嗎？",
+   x:ul(["陰極是得到電子的地方；電極上的金屬原子本身已經是還原態，不能再被還原。","所以陰極材料不參與反應，只看溶液中誰先得到電子。","要考慮電極材料的，只有陽極（失去電子的地方）。"])},
+  {html:`<p style="margin-top:10px">陽極候選者若加上電極本身（寫成還原方向的電位）：</p>${ladder(["Au3","Cl⁻","H₂O(A)","Pt","AuCl","CuA"])}<p class="note">碳棒在一般條件下很難失去電子，也不在表上。</p>`},
+  {q:"碳棒、鉑棒當陽極時，為什麼不會溶解？",o:["它們比水、陰離子更難失去電子，只負責傳電子","它們會失去電子，但馬上又得回來","它們比水更容易失去電子，所以會溶解","它們不導電，所以不參與反應"],a:0,
+   h:"看刻度尺：Pt（＋1.18）和 H₂O（＋1.23）、Cl⁻（＋1.36）的位置差不多，但溶液中通常有更容易失電子的對象；碳棒又更難失去電子。",
+   x:ul(["碳、鉑很難失去電子，電解時由溶液中的粒子先失去電子。","這種「只傳遞電子、本身不參與反應」的電極，叫做<b>惰性電極</b>。","相對地，Cu、Ag 等會自己溶解的陽極，叫做<b>活性電極</b>（第 ③ 站）。"])},
+  {html:`<h3 style="margin-top:14px">步驟三：沒有水的時候（熔融電解）</h3>`},
+  {q:"把 NaCl 加熱到熔化（約 800 °C，沒有水）再電解，兩極各得到什麼？",o:["陰極得到 Na，陽極得到 Cl₂","陰極得到 H₂，陽極得到 Cl₂","陰極得到 Na，陽極得到 O₂","陰極得到 H₂，陽極得到 O₂"],a:0,
+   h:"沒有水，陰極只剩誰可以得電子？陽極只剩誰可以失電子？",
+   x:ul(["陰極：陽離子得電子變成金屬，Na⁺ ＋ e⁻ → Na。","陽極：陰離子失電子，2Cl⁻ → Cl₂ ＋ 2e⁻。","沒有水和金屬離子競爭，活潑金屬才能被還原出來：工業上製造鈉、鎂、鋁都靠熔融電解。"])},
+  {html:`<button class="btn" id="go6s">通電：熔融 NaCl</button>`,wait:1,after:(d,nx)=>{$("go6s").onclick=()=>{C.set({title:"熔融 NaCl（約 800 °C，沒有水）",col:"#fde68a",water:0,ions:[["Na⁺","+"],["Cl⁻","−"],["Na⁺","+"],["Cl⁻","−"]],run:true,cloudK:"#e5e7eb",bubA:["#bef264"]});$("go6s").disabled=true;nx();};}},
+  {q:"熔融 MgCl₂ 電解，兩極各得到什麼？",o:["陰極 Mg，陽極 Cl₂","陰極 H₂，陽極 Cl₂","陰極 Mg，陽極 O₂","陰極 H₂，陽極 O₂"],a:0,
+   h:"和熔融 NaCl 一樣想。",x:ul(["陰極 Mg²⁺ ＋ 2e⁻ → Mg；陽極 2Cl⁻ → Cl₂ ＋ 2e⁻。"])},
+  {html:`<h3 style="margin-top:14px">步驟四：水溶液的口訣：A 族與 B 族</h3><p>同一張表改成依族別排序。只看「A／B」和「陰極產物」。</p><div class="scroll"><table id="bigG"></table></div>`,after:()=>bigTable("bigG","g")},
+  {q:"依族別看：B 族（過渡金屬）離子的陰極產物大多是什麼？",o:["大多析出金屬","大多產生 H₂","一半析出、一半 H₂","大多產生 O₂"],a:0,
+   h:"看所有標 B 的列。",x:ul(["B 族多半析出金屬：Zn、Fe、Cd、Co、Ni、Cu、Ag、Hg、Au。"])},
+  {q:"A 族呢？表中有哪些「不照口訣」的例外？",o:["A 族多半 H₂；例外 Sn、Pb、Bi 析出，B 族的 Mn 卻產生 H₂","A 族全部 H₂，B 族全部析出，沒有例外","A 族多半析出金屬；例外是 Na、K","A、B 族沒有任何規律可言"],a:0,
+   h:"A 族裡有沒有析出金屬的？B 族裡有沒有產生 H₂ 的？",
+   x:ul(["IA、IIA、IIIA（Li、K、Ba、Ca、Na、Mg、Al）全部產生 H₂。","例外：Sn、Pb（IVA）、Bi（VA）是 A 族卻析出金屬；Mn 是 B 族卻產生 H₂。","回到步驟一的電位表：這些「例外」全都照 −0.83 V 那條線走。口訣看族別，真正的判準是還原電位。"])},
+  {html:`<h3 style="margin-top:14px">步驟五：把規則整理起來</h3><p class="note">把你在第 ①～⑤ 站的發現，自己整理成規則。</p><div class="scroll"><table id="rule6"></table></div><div style="display:flex;gap:8px;align-items:center;margin-top:8px"><button class="btn" id="rgo">檢查</button><span class="note" id="rfb"></span></div>`,wait:1,
+   after:(d,nx)=>{const R=[["陰極（水溶液）","還原電位最高的粒子先得到電子",["還原電位最高的粒子先得到電子","還原電位最低的粒子先得到電子","一定由水得到電子"]],
+     ["陽極是碳棒、鉑","還原電位最低的粒子先失去電子",["還原電位最低的粒子先失去電子","還原電位最高的粒子先失去電子","一定由水失去電子"]],
+     ["陽極是銅、金等金屬","電極本身可能失去電子而溶解",["電極本身可能失去電子而溶解","電極一定不參與反應","電極會得到電子而變粗"]],
+     ["濃 Cl⁻ 溶液＋惰性陽極","產生 Cl₂（O₂ 過電壓大）",["產生 Cl₂（O₂ 過電壓大）","產生 O₂（電位較低）","產生 H₂（水被氧化）"]],
+     ["陰極由水反應","附近產生 OH⁻，變鹼性",["附近產生 OH⁻，變鹼性","附近產生 H⁺，變酸性","酸鹼性不變"]],
+     ["熔融態（沒有水）","陽離子得電子變成金屬",["陽離子得電子變成金屬","水得電子產生 H₂","陽離子不會反應"]]];
+    $("rule6").innerHTML=`<tr><th>情況</th><th>規則</th></tr>`+R.map((r,i)=>`<tr><td>${r[0]}</td><td><select id="r6${i}" style="font-size:15px;max-width:100%"><option value="">選</option>${r[2].map(o=>`<option>${o}</option>`).join("")}</select></td></tr>`).join("");
+    let tries=0;$("rgo").onclick=()=>{tries++;const bad=[];R.forEach((r,i)=>{const sl=$("r6"+i),ok=sl.value===r[1];sl.style.outline=ok?"2px solid #16a34a":"2px solid var(--pos)";if(!ok)bad.push(r[0]);});
+     if(!bad.length){$("rfb").textContent="全對！這張表就是你的電解判斷流程。";$("rgo").disabled=true;report(mkmeta("歸納電解規則"),"歸納電解規則",{kind:"table"},[{v:R.map((r,i)=>$("r6"+i).value),ok:true,at:Date.now()}],tries===1?"first":"later");nx();}
+     else $("rfb").textContent=`還要再想：${bad.join("、")}。可以回到對應的站看看。`;};}},
+  {html:`<h3 style="margin-top:14px">最後：判斷電解產物的決策樹</h3><p>剛剛整理的規則，照判斷的先後串起來，就是下面這棵決策樹。之後遇到任何電解題，從 ① 走到 ⑤。</p>${treeSvg()}`},
+  {q:"用 SOP 判斷：兩根銅棒插在 CuSO₄ 溶液中電解，兩極各發生什麼？",o:["陽極銅溶解，陰極析出銅","陽極產生 O₂，陰極析出銅","陽極產生 O₂，陰極產生 H₂","陽極銅溶解，陰極產生 H₂"],a:0,
+   h:"SOP 第 1 步：陽極是什麼材料？Cu（＋0.34）和 H₂O（＋1.23）誰在刻度尺下面？",
+   x:ul(["第 1 步：陽極是銅，Cu → Cu²⁺ ＋ 2e⁻（＋0.34）比水（＋1.23）低，銅溶解。","陰極：Cu²⁺（＋0.34）比水（−0.83）高，析出銅。","溶液 Cu²⁺ 濃度幾乎不變：這就是電鍍銅、精煉銅。"])},
+  {q:"用 SOP 判斷：兩根碳棒插在濃 NaCl 溶液中電解，兩極各產生什麼？",o:["陽極 Cl₂，陰極 H₂","陽極 O₂，陰極 Na","陽極 O₂，陰極 H₂","陽極 Cl₂，陰極 Na"],a:0,
+   h:"第 1 步碳棒不反應；第 2 步有水；第 5 步例外！",
+   x:ul(["陰極：H₂O（−0.83）比 Na⁺（−2.71）高，產生 H₂。","陽極：刻度尺預測 O₂，但濃 Cl⁻ 是例外（O₂ 過電壓大），產生 Cl₂。","陰極附近同時產生 OH⁻，留下 NaOH 溶液：下一站的主角。"])},
+  {html:def("原理整理：判斷電解產物的 SOP",ul(["<b>1 看陽極材料</b>：活性金屬電極自己先溶解；碳棒、鉑不反應。","<b>2 看有沒有水</b>：水溶液把 H₂O 列入候選；熔融態沒有水，活潑金屬才得以析出。","<b>3 列候選、寫產物</b>：每個候選者寫出半反應。","<b>4 上刻度尺</b>：陰極最高、陽極最低，也就是最小外加電壓的組合。","<b>5 檢查例外</b>：濃 Cl⁻ 陽極產生 Cl₂。","<b>6 看溶液變化</b>：H⁺、OH⁻、離子濃度。"]))},
+  close("判斷電解產物，照 SOP 六步走：陽極材料 → 有沒有水 → 列候選 → 刻度尺 → 例外 → 溶液變化。熔融電解是製造活潑金屬的唯一辦法。","濃食鹽水電解同時得到 Cl₂、H₂ 和 NaOH。這三樣東西在生活中用在哪裡？")
+ ]);
+}});
+
+// ---------- 第 7 站：從食鹽到漂白水 ----------
+ST.push({t:"⑦ 從食鹽到漂白水",render(m){
+ m.innerHTML=`<div class="grid">${figCard("c6","鹼氯工業")}<div class="card"><h2>家裡的漂白水從哪裡來？</h2><p>家裡的漂白水、自來水消毒用的氯、做肥皂用的氫氧化鈉，很多都來自同一種工廠：<b>電解濃食鹽水</b>，稱為<b>鹼氯工業</b>。</p><div id="flow6"></div></div></div>`;
+ const C=ecell($("c6"));C.set({title:"濃 NaCl（工業電解槽）",col:"#f1f5f9",ions:[["Na⁺","+"],["Cl⁻","−"],["Na⁺","+"],["Cl⁻","−"]],bubK:[W],bubA:[G],run:true,membrane:true,cloudK:"#c7d2fe"});
+ chain($("flow6"),[
+  {q:"鹼氯工業為什麼要用「濃」食鹽水？",o:["濃 Cl⁻ 時陽極幾乎只產生 Cl₂","濃食鹽水比較便宜，容易取得","濃食鹽水不會產生任何 H₂","濃食鹽水才能讓陰極析出鈉"],a:0,
+   h:"第 ④ 站的數據。",x:ul(["濃食鹽水的陽極幾乎全是 Cl₂；稀時會混入 O₂，Cl₂ 不純。"])},
+  {q:"電解濃食鹽水，陽極和陰極分別得到什麼？",o:["陽極 Cl₂；陰極 H₂ 和 NaOH","陽極 O₂；陰極 Na","陽極 Cl₂；陰極 Na","陽極 H₂；陰極 Cl₂ 和 NaOH"],a:0,
+   h:"第 ② 站（陰極：Na⁺ 和 H₂O 誰先得電子）和第 ⑤ 站（陰極附近變成什麼溶液）。",
+   x:ul(["陽極：2Cl⁻ → Cl₂ ＋ 2e⁻。","陰極：2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻，和 Na⁺ 合起來就是 NaOH。","全反應：2NaCl ＋ 2H₂O → 2NaOH ＋ H₂ ＋ Cl₂。"])},
+  {html:`<p style="margin-top:10px">圖中兩極之間有一層<b>離子交換膜</b>：只讓 Na⁺ 通過，把陽極的 Cl₂ 和陰極的 NaOH 隔開。試試看把膜拿掉。</p><div class="chips" id="mb6"><button class="chip on" data-m="1">有膜</button><button class="chip" data-m="0">拿掉膜</button></div>`,
+   after:()=>{$("mb6").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;const on=b.dataset.m==="1";$("mb6").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));C.set({membrane:on,cloudK:on?"#c7d2fe":null,base:on?null:"#ecfccb",title:on?"濃 NaCl（有離子交換膜）":"濃 NaCl（沒有膜：Cl₂ 和 NaOH 混合）"});};}},
+  {q:"如果沒有膜，陽極的 Cl₂ 會和陰極的 NaOH 混在一起反應：Cl₂ ＋ 2NaOH → NaCl ＋ {0} ＋ H₂O。這個產物就是漂白水的有效成分。",
+   b:[{k:["NaClO","NaOCl","次氯酸鈉"],bank:["NaClO","NaClO₃","HCl","Na₂O"],ans:"NaClO"}],
+   h:"漂白水的有效成分叫「次氯酸鈉」。",
+   x:ul(["Cl₂ ＋ 2NaOH → NaCl ＋ NaClO ＋ H₂O，NaClO（次氯酸鈉）就是漂白水的有效成分。","想要純的 NaOH 和 Cl₂，工廠就用膜隔開；想直接做漂白水，就讓它們混合。","有些家用或游泳池的「電解製氯機」，就是電解食鹽水直接產生消毒液。"])},
+  {html:`<h3 style="margin-top:14px">換你提問（不評分）</h3><p>從手機充電、鍍金湯匙到漂白水，你還想用「電解」解決或解釋什麼生活中的問題？</p><textarea id="ask6e" rows="3" style="width:100%;font:16px 'Noto Sans TC',sans-serif;border-radius:10px;border:1.5px solid var(--line);padding:8px;background:var(--card);color:var(--ink)"></textarea><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="sv6">送出我的問題</button><span class="note" id="ok6"></span></div>`,wait:1,
+   after:(d,nx)=>{$("sv6").onclick=()=>{const v=$("ask6e").value.trim();if(!v){$("ok6").textContent="先寫一個問題。";return;}report(mkmeta("學生提問：電解還能解決什麼"),"學生提問：電解還能解決什麼",{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$("ok6").textContent="已送出，老師會挑幾個問題在課堂上討論。";$("sv6").disabled=true;nx();};}},
+  close("電解就是用外加電能逼反應發生：手機充電、鍍金湯匙、精煉金屬、製造氯氣與漂白水，都是同一個原理。判斷產物時，先用電位表看能量，再考慮電極材料、濃度與過電壓。",null)
+ ]);
+}});
+
+const nav=$("nav"),main=$("main");
+function show(i){cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");main.innerHTML="";const d=document.createElement("div");main.appendChild(d);ST[i].render(d);
+ const f=document.createElement("div");f.className="card";f.style.cssText="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center";
+ f.innerHTML=(i>0?`<button class="btn alt" data-go="${i-1}">← 回到 ${ST[i-1].t}</button>`:"<span></span>")+(i<ST.length-1?`<button class="btn" data-go="${i+1}">完成了，前往 ${ST[i+1].t} →</button>`:`<span class="note">這是最後一站。</span>`);
+ f.onclick=e=>{const b=e.target.closest("[data-go]");if(b){show(+b.dataset.go);scrollTo({top:0,behavior:"smooth"});try{if(window.parent!==window)window.parent.postMessage({type:"echem-top"},"*");}catch(e){}}};main.appendChild(f);}
+nav.onclick=e=>{const b=e.target.closest("[data-i]");if(b)show(+b.dataset.i);};
+show(0);
+try{new ResizeObserver(()=>{if(window.parent!==window)window.parent.postMessage({type:"echem-height",h:document.documentElement.scrollHeight},"*");}).observe(document.body);}catch(e){}
+}
+</script>
+</body>
+</html>
