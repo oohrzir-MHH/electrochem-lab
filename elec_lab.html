@@ -66,10 +66,15 @@ const $=id=>document.getElementById(id);
 const f2=(v,d=2)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let SEQ=0,cur=0;const qhash=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return "r"+h.toString(36);};
-function report(meta,stem,extra,attempts,result){try{if(window.parent!==window)window.parent.postMessage({type:"echem-record",page:"elec",stt:(typeof ST!=="undefined"&&ST[meta.st]?ST[meta.st].t:""),qid:meta.id,ord:meta.ord,st:meta.st,stem,...extra,attempts,result},"*");}catch(e){}}
+function report(meta,stem,extra,attempts,result){if(window.REPLAY)return;if(!DEMO)try{localStorage.setItem("echem:elec:"+meta.id,JSON.stringify({a:attempts,r:result}));}catch(e){}try{if(window.parent!==window)window.parent.postMessage({type:"echem-record",page:"elec",stt:(typeof ST!=="undefined"&&ST[meta.st]?ST[meta.st].t:""),qid:meta.id,ord:meta.ord,st:meta.st,stem,...extra,attempts,result},"*");}catch(e){}}
 const mkmeta=t=>({id:qhash(t),ord:cur*100+(++SEQ),st:cur});
 
 // ---------- 選擇題：判斷事實 ----------
+
+const DEMO=/[?&]demo=1/.test(location.search);
+function saved(id){if(DEMO)return null;try{const v=JSON.parse(localStorage.getItem("echem:elec:"+id)||"null");return v&&v.a&&v.a.length?v:null;}catch(e){return null;}}
+function replayQuiz(el,id){const v=saved(id);if(!v)return;window.REPLAY=true;try{v.a.forEach(x=>{const b=el.querySelector(`[data-o="${x.c}"]`);if(b&&!b.disabled)b.click();});}finally{window.REPLAY=false;}}
+function replayFill(el,id){const v=saved(id);if(!v)return;window.REPLAY=true;try{v.a.forEach(x=>{const ins=[...el.querySelectorAll(".blank")];if(!x.v||ins.length!==x.v.length)return;ins.forEach((inp,k)=>inp.value=x.v[k]);const b=el.querySelector("[data-send]");if(b&&!b.disabled)b.click();});}finally{window.REPLAY=false;}}
 function quiz(el,q,onDone){
  let wrong=0,done=false;const meta=mkmeta(q.q),att=[];
  const ord=q.o.map((_,i)=>i).sort((a,b)=>((a*5+q.o.length)%7)-((b*5+q.o.length)%7));
@@ -82,6 +87,7 @@ function quiz(el,q,onDone){
    else{report(meta,q.q,{opts:q.o,a:q.a,x:q.x},att,null);f.innerHTML=`<div class="fb hint"><b>還差一點。提示：</b><p>${q.h}</p></div>`;}}
   if(done){el.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);onDone&&onDone();}
  });
+ replayQuiz(el,meta.id);
 }
 // ---------- 鷹架填空：解釋原因（關鍵字判對；答錯 1 次給詞庫，2 次公布答案） ----------
 // spec: {q:"…{0}…{1}…", b:[{k:["關鍵字",…],bank:["選項",…],ans:"標準答案"} 或 {num:1.56,tol:0.02,ans:"1.56"}], h, x}
@@ -109,6 +115,7 @@ function fill(el,sp,onDone){
     f.innerHTML=`<div class="fb hint"><b>還差一點（紅框的空格）。提示：</b><p>${sp.h}</p></div>`;}}
   if(done){ins.forEach(i=>i.disabled=true);el.querySelector("[data-send]").disabled=true;el.querySelectorAll("[data-w]").forEach(c=>c.disabled=true);onDone&&onDone();}
  };
+ replayFill(el,meta.id);
 }
 const chain=(host,steps)=>{let i=0;const nx=()=>{if(i>=steps.length)return;const s=steps[i++];const d=document.createElement("div");host.appendChild(d);
  if(s.html){d.innerHTML=s.html;s.after&&s.after(d,nx);if(!s.wait)nx();}else if(s.o)quiz(d,s,nx);else fill(d,s,nx);};nx();};
@@ -734,7 +741,8 @@ ST.push({t:"⑦ 從食鹽到漂白水",render(m){
 }});
 
 const nav=$("nav"),main=$("main");
-function show(i){cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");main.innerHTML="";const d=document.createElement("div");main.appendChild(d);ST[i].render(d);
+const KEEP={};
+function show(i){cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");while(main.firstChild)main.removeChild(main.firstChild);if(KEEP[i]){main.appendChild(KEEP[i]);}else{const d=document.createElement("div");KEEP[i]=d;main.appendChild(d);ST[i].render(d);}
  const f=document.createElement("div");f.className="card";f.style.cssText="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center";
  f.innerHTML=(i>0?`<button class="btn alt" data-go="${i-1}">← 回到 ${ST[i-1].t}</button>`:"<span></span>")+(i<ST.length-1?`<button class="btn" data-go="${i+1}">完成了，前往 ${ST[i+1].t} →</button>`:`<span class="note">這是最後一站。</span>`);
  f.onclick=e=>{const b=e.target.closest("[data-go]");if(b){show(+b.dataset.go);scrollTo({top:0,behavior:"smooth"});try{if(window.parent!==window)window.parent.postMessage({type:"echem-top"},"*");}catch(e){}}};main.appendChild(f);}

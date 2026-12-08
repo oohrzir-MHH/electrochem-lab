@@ -31,6 +31,7 @@
 <label class="f" for="year">學年度</label><input type="text" id="year" placeholder="例如 115">
 <label class="f" for="cls">班級</label><input type="text" id="cls" placeholder="例如 101">
 <div class="row"><button class="btn" id="mk">建立並產生教室代碼</button><button class="btn alt" id="out">登出</button></div>
+<p style="margin-top:14px"><a class="btn alt" href="demo.html" target="_blank" rel="noopener">示範模式（跟學生同畫面，作答不送出）</a></p>
 <p id="mkmsg" class="note"></p>
 </div>
 </div>
@@ -40,7 +41,7 @@
 <h2 id="rTitle"></h2>
 <p>教室代碼：<span class="big" id="rCode"></span>　<span class="note">請學生到學生頁輸入這組代碼。</span></p>
 <p id="rSum"></p>
-<div class="row"><button class="btn cu" id="csv">下載全班作答（Excel 可開的 CSV）</button></div>
+<div class="row"><button class="btn cu" id="csv">下載全班作答（Excel 可開的 CSV）</button><button class="btn alt" id="del" style="border-color:#b91c1c;color:#b91c1c">刪除這間教室</button></div>
 <p class="note">圖例：<span class="tag" style="background:var(--okS)">1</span> 第 1 次答對　<span class="tag" style="background:var(--cuS)">2</span> 看提示後答對　<span class="tag" style="background:var(--znS)">✕</span> 公布答案　<span class="tag">…</span> 作答中　空白＝未作答</p>
 </div>
 <div class="card"><h2>每一題的結果（即時更新）</h2><div id="stats"></div></div>

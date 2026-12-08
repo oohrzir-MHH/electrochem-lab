@@ -68,7 +68,12 @@ const f2=(v,d=2)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
 // ---------- 共用：作答卡（答錯 1 次給提示、2 次公布答案） ----------
 // 作答紀錄：嵌在互動實驗室裡時，用 postMessage 交給外層頁面存檔
 let SEQ=0;const qhash=t=>{let h=0;for(const ch of t)h=(h*31+ch.charCodeAt(0))>>>0;return "n"+h.toString(36);};
-function report(q,meta,attempts,result){try{if(window.parent!==window)window.parent.postMessage({type:"echem-record",page:"name",stt:(typeof ST!=="undefined"&&ST[meta.st]?ST[meta.st].t:""),qid:meta.id,ord:meta.ord,st:meta.st,stem:q.q,opts:q.o,a:q.a,x:q.x,attempts,result},"*");}catch(e){}}
+function report(q,meta,attempts,result){if(window.REPLAY)return;if(!DEMO)try{localStorage.setItem("echem:name:"+meta.id,JSON.stringify({a:attempts,r:result}));}catch(e){}try{if(window.parent!==window)window.parent.postMessage({type:"echem-record",page:"name",stt:(typeof ST!=="undefined"&&ST[meta.st]?ST[meta.st].t:""),qid:meta.id,ord:meta.ord,st:meta.st,stem:q.q,opts:q.o,a:q.a,x:q.x,attempts,result},"*");}catch(e){}}
+
+const DEMO=/[?&]demo=1/.test(location.search);
+function saved(id){if(DEMO)return null;try{const v=JSON.parse(localStorage.getItem("echem:name:"+id)||"null");return v&&v.a&&v.a.length?v:null;}catch(e){return null;}}
+function replayQuiz(el,id){const v=saved(id);if(!v)return;window.REPLAY=true;try{v.a.forEach(x=>{const b=el.querySelector(`[data-o="${x.c}"]`);if(b&&!b.disabled)b.click();});}finally{window.REPLAY=false;}}
+function replayFill(el,id){const v=saved(id);if(!v)return;window.REPLAY=true;try{v.a.forEach(x=>{const ins=[...el.querySelectorAll(".blank")];if(!x.v||ins.length!==x.v.length)return;ins.forEach((inp,k)=>inp.value=x.v[k]);const b=el.querySelector("[data-send]");if(b&&!b.disabled)b.click();});}finally{window.REPLAY=false;}}
 function quiz(el,q,onDone){
  let wrong=0,done=false;const meta={id:qhash(q.q),ord:(typeof cur==="number"?cur:0)*100+(++SEQ),st:typeof cur==="number"?cur:0},att=[];
  const ord=q.o.map((_,i)=>i).sort((a,b)=>((a*5+q.o.length)%7)-((b*5+q.o.length)%7));
@@ -82,6 +87,7 @@ function quiz(el,q,onDone){
    else{report(q,meta,att,null);f.innerHTML=`<div class="fb hint"><b>還差一點。提示：</b><p>${q.h}</p></div>`;}}
   if(done){el.querySelectorAll("[data-o]").forEach(x=>x.disabled=true);onDone&&onDone();}
  });
+ replayQuiz(el,meta.id);
 }
 
 // ---------- 電場模型：五個位置，電位由左到右遞減 ----------
@@ -532,7 +538,8 @@ ST.push({t:"⑤ 電表與電動勢",render(m){
 
 let cur=0;
 const nav=$("nav"),main=$("main");
-function show(i){animStop();cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");main.innerHTML="";const d=document.createElement("div");main.appendChild(d);ST[i].render(d);
+const KEEP={};
+function show(i){animStop();cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");while(main.firstChild)main.removeChild(main.firstChild);if(KEEP[i]){main.appendChild(KEEP[i]);}else{const d=document.createElement("div");KEEP[i]=d;main.appendChild(d);ST[i].render(d);}
  const f=document.createElement("div");f.className="card";f.style.cssText="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center";
  f.innerHTML=(i>0?`<button class="btn alt" data-go="${i-1}">← 回到 ${ST[i-1].t}</button>`:"<span></span>")+(i<ST.length-1?`<button class="btn" data-go="${i+1}">完成了，前往 ${ST[i+1].t} →</button>`:`<span class="note">這是最後一站。</span>`);
  f.onclick=e=>{const b=e.target.closest("[data-go]");if(b){show(+b.dataset.go);scrollTo({top:0,behavior:"smooth"});try{if(window.parent!==window)window.parent.postMessage({type:"echem-top"},"*");}catch(e){}}};main.appendChild(f);}

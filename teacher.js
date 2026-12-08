@@ -1,4 +1,4 @@
-import { auth, db, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, doc, getDoc, setDoc, collection, query, where, onSnapshot, getDocs, serverTimestamp, $, esc, openPortfolio, statusOf, allQuestions, tabLabel, attText } from "./common.js";
+import { auth, db, onAuthStateChanged, GoogleAuthProvider, signInWithPopup, signOut, doc, getDoc, setDoc, collection, query, where, onSnapshot, getDocs, serverTimestamp, deleteDoc, $, esc, openPortfolio, statusOf, allQuestions, tabLabel, attText } from "./common.js";
 
 let me = null, rooms = [], cur = null, unsub = [], students = {}, answers = {};
 
@@ -99,4 +99,23 @@ $("csv").onclick = () => {
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
   a.download = `電化學作答_${cur.year}_${cur.className}.csv`; a.click();
+};
+
+// 刪除教室：要輸入代碼確認；先刪作答與名單，再刪教室
+$("del").onclick = async () => {
+  if (!cur) return;
+  const c = prompt(`確定刪除「${cur.className}」？教室裡的學生名單與所有作答都會一起刪除，無法復原。\n請輸入教室代碼 ${cur.code} 確認：`);
+  if (c === null) return;
+  if (c.trim().toUpperCase() !== cur.code) { alert("代碼不符，沒有刪除。"); return; }
+  const code = cur.code;
+  try {
+    unsub.forEach(f => f()); unsub = [];
+    for (const sub of ["answers", "students"]) {
+      const s = await getDocs(collection(db, "classrooms", code, sub));
+      await Promise.all(s.docs.map(d => deleteDoc(d.ref)));
+    }
+    await deleteDoc(doc(db, "classrooms", code));
+    cur = null; $("board").classList.add("hide"); $("mkmsg").textContent = `已刪除教室 ${code}。`;
+    await loadRooms();
+  } catch (e) { alert("刪除失敗：" + e.message); }
 };

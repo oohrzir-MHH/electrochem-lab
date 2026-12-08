@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>示範模式｜電化學互動實驗室</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>#tabs a{cursor:pointer}#tabs a.on{font-weight:900;text-decoration:underline}iframe.lab{width:100%;border:0;display:block;min-height:100vh}</style>
+</head>
+<body>
+<header>
+<h1>示範模式</h1>
+<p class="sub">和學生看到的實驗室完全一樣；這裡的作答不會送出、不會記錄，重新整理就清空。</p>
+</header>
+<nav id="tabs"><a data-s="namelab.html" class="on">⓪ 名詞實驗室</a>　<a data-s="lab1.html">① 相對電位實驗室</a>　<a data-s="elec_lab.html">② 電解實驗室</a></nav>
+<main><iframe id="f" class="lab" src="namelab.html?demo=1" title="實驗室"></iframe></main>
+<script>
+const f=document.getElementById("f");
+document.getElementById("tabs").onclick=e=>{const a=e.target.closest("[data-s]");if(!a)return;document.querySelectorAll("#tabs a").forEach(x=>x.classList.toggle("on",x===a));f.style.height="";f.src=a.dataset.s+"?demo=1";scrollTo(0,0);};
+addEventListener("message",e=>{const d=e.data||{};if(e.source!==f.contentWindow)return;if(d.type==="echem-height"&&d.h)f.style.height=d.h+"px";if(d.type==="echem-top")scrollTo({top:f.offsetTop,behavior:"smooth"});});
+</script>
+</body>
+</html>
