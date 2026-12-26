@@ -11,7 +11,8 @@
 <header>
 <h1>電化學互動實驗室</h1>
 <p class="sub" id="who">請先登入教室</p>
-<nav id="nav" class="hide"><a href="#concept">⓪ 名詞實驗室</a><a href="#lab">① 相對電位實驗室</a><a href="#electrolysis">② 電解實驗室</a><a href="#refs">③ 參考資料</a><a href="#me">我的學習歷程</a></nav>
+<p id="unsent" class="hide" role="status" style="color:#c0262d;font-weight:700">有答案還沒存到雲端，正在重試。請先不要關掉這一頁。</p>
+<nav id="nav" class="hide"><a href="#concept">⓪ 名詞實驗室</a><a href="#lab">① 相對電位實驗室</a><a href="#electrolysis">② 電解實驗室</a><a href="#refs">③ 參考資料</a><a href="#map">思考地圖</a><a href="#me">我的學習歷程</a></nav>
 </header>
 <main>
 
@@ -71,10 +72,17 @@
 </div>
 </section>
 
+<!-- 思考地圖 -->
+<section id="map" class="hide">
+<div class="card"><h2>我的思考地圖</h2>
+<p class="note">整段課只在回答一個問題：強弱能不能變成一個數字？每寫完一題，這裡就會多打開一格。把「重點結論」抄到學習單正面。</p></div>
+<div id="mapBox"></div>
+</section>
+
 <!-- 學習歷程 -->
 <section id="me" class="hide">
 <div class="card"><h2>我的學習歷程</h2>
-<p class="note">包含每一題的題目、你每次選的答案、提示與詳解。</p>
+<p class="note">最前面是你的思考地圖，後面是每一題的題目、你每次選的答案、提示與詳解。</p>
 <div id="mySum"></div>
 <div class="row"><button class="btn cu" id="dl">一鍵下載學習歷程（PDF）</button><button class="btn alt" id="out">登出</button></div>
 </div>

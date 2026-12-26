@@ -67,8 +67,16 @@ function draw() {
   const rows = bySeat();
   const QL = allQuestions(...rows.map(r => r.recs));
   $("rSum").textContent = `已登入 ${rows.length} 人`;
+  // 核心提問：先想／現在 並列。重畫時保留老師已經點開的題目
+  const opened = new Set([...$("coreLive").querySelectorAll("details[open]")].map(d => d.dataset.n));
+  $("coreLive").innerHTML = CORE.N.map(d => {
+    const val = (r, k) => d[k] ? (r.recs[CORE.qid(d, k)]?.attempts?.[0]?.v || []).join("\n") : "";
+    const L = rows.map(r => ({ r, a: val(r, "pre"), b: val(r, "post") })).filter(x => x.a || x.b);
+    return `<details class="adv" data-n="${d.n}" ${opened.has(String(d.n)) ? "open" : ""}><summary>${d.n}　${esc(d.q)}</summary>${L.length ? `<div class="scroll"><table><tr><th>座號</th><th>先想</th><th>現在</th></tr>${L.map(x => `<tr><td>${esc(x.r.seat)} ${esc(x.r.name)}</td><td style="white-space:pre-wrap">${esc(x.a)}</td><td style="white-space:pre-wrap">${esc(x.b)}</td></tr>`).join("")}</table></div>` : `<p class="note">還沒有人送出。</p>`}<p class="note"><b>重點結論：</b>${d.c}</p></details>`;
+  }).join("");
   // 每題統計
   $("stats").innerHTML = QL.map((q, n) => {
+    if (CORE.isCore(q.id)) return "";
     const rs = rows.map(r => r.recs[q.id]).filter(Boolean);
     const c = { first: 0, second: 0, revealed: 0, trying: 0 };
     const wrongPick = (q.opts || []).map(() => 0), wrongText = {};
@@ -85,7 +93,7 @@ function draw() {
   // 學生 × 題目
   const mark = r => { const s = statusOf(r); return { first: ["1", "var(--okS)"], second: ["2", "var(--cuS)"], revealed: ["✕", "var(--znS)"], trying: ["…", ""], none: ["", ""] }[s]; };
   $("grid").innerHTML = `<tr><th>座號</th><th>姓名</th>${QL.map((q, n) => `<th title="${esc(q.stem)}">${n + 1}</th>`).join("")}</tr>` +
-    rows.map((r, i) => `<tr><td class="n">${r.seat}</td><td><a href="#" data-i="${i}">${esc(r.name)}</a></td>${QL.map(q => { const [t, bg] = mark(r.recs[q.id]); return `<td style="text-align:center;background:${bg}">${t}</td>`; }).join("")}</tr>`).join("");
+    rows.map((r, i) => `<tr><td class="n">${r.seat}</td><td><a href="#" data-i="${i}">${esc(r.name)}</a></td>${QL.map(q => { const [t, bg] = q.kind === "text" && r.recs[q.id] ? ["✎", ""] : mark(r.recs[q.id]); return `<td style="text-align:center;background:${bg}">${t}</td>`; }).join("")}</tr>`).join("");
   $("grid").onclick = e => { const a = e.target.closest("a[data-i]"); if (!a) return; e.preventDefault(); const r = rows[+a.dataset.i]; openPortfolio({ school: cur.school, year: cur.year, className: cur.className, seat: r.seat, name: r.name }, r.recs, QL); };
 }
 

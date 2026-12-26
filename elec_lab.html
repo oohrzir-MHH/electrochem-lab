@@ -60,6 +60,7 @@ select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:4px 8px;borde
 <nav id="nav"></nav>
 </header>
 <main id="main"></main>
+<script src="core.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -139,7 +140,7 @@ function meterSvg(s,bk,rd,txt){if(!s)return;const W=s.clientWidth||420,H=s.clien
  <path d="M ${lx} ${y0-24} V ${ym} H ${mid-44}" fill="none" stroke="#222" stroke-width="3"/><path d="M ${mid+44} ${ym} H ${rx} V ${y0-24}" fill="none" stroke="var(--pos)" stroke-width="3"/>
  <rect x="${mid-44}" y="${ym-18}" width="88" height="36" rx="7" fill="#1f2937"/><text x="${mid}" y="${ym+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#a7f3d0" font-family="ui-monospace,monospace">${txt||"— V"}</text>
  <text x="${(lx+mid-44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">黑（零點）</text><text x="${(rx+mid+44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pos)">紅</text>`;}
-const close=(sum,next)=>({html:`<div class="def" style="border-color:var(--cu)"><b>本站小結</b><p>${sum}</p>${next?`<p><b>下一站：</b>${next}</p>`:""}</div>`});
+const close=(sum,next)=>({html:`<div class="def sum" style="border-color:var(--cu)"><b>本站小結</b><p>${sum}</p>${next?`<p><b>下一站：</b>${next}</p>`:""}</div>`});
 
 
 const ST=[];
@@ -557,7 +558,7 @@ ST.push({t:"③ 鍍金湯匙",render(m){
   {q:"電鍍、精煉都要用和鍍層「同一種金屬」當陽極。最主要的好處是什麼？",o:["溶液中的金屬離子濃度幾乎不變","陽極比較便宜，可以省錢","這樣才不需要外加電源","陽極不會失去電子，比較耐用"],a:0,
    h:"比較碳棒陽極和金棒陽極時，溶液的變化。",
    x:ul(["陽極溶出多少金屬離子，陰極就析出多少，溶液濃度幾乎不變，可以長時間穩定電鍍。","還是要外加電源：電鍍是電解，不會自己發生。"])},
-  {html:def("原理整理：電極也是候選者",ul(["<b>活性電極</b>：陽極若是金屬，金屬本身也是「失去電子」的候選者；還原電位比水、陰離子低就會溶解。","<b>惰性電極</b>：碳棒、鉑不參與反應，只提供電子進出的地方。","<b>電鍍</b>：鍍件接 − 端（陰極），鍍層金屬當陽極，溶液含同一種金屬離子。","<b>精煉</b>：不純金屬當陽極；較活潑的雜質溶進溶液、較不活潑的成陽極泥，陰極只析出純金屬。"]))},
+  {html:`<div class="sum">`+def("原理整理：電極也是候選者",ul(["<b>活性電極</b>：陽極若是金屬，金屬本身也是「失去電子」的候選者；還原電位比水、陰離子低就會溶解。","<b>惰性電極</b>：碳棒、鉑不參與反應，只提供電子進出的地方。","<b>電鍍</b>：鍍件接 − 端（陰極），鍍層金屬當陽極，溶液含同一種金屬離子。","<b>精煉</b>：不純金屬當陽極；較活潑的雜質溶進溶液、較不活潑的成陽極泥，陰極只析出純金屬。"]))+`</div>`},
   close("陽極是金屬時，電極本身也會搶著失去電子：電鍍、精煉就是靠這一點。鐵湯匙終於變成金湯匙了！","自組電鍍槽時，碳棒＋含金溶液的陽極產生 Cl₂，和電位表的預測（O₂）不同。電位表為什麼會失準？")
  ]);
 }});
@@ -743,7 +744,7 @@ ST.push({t:"⑦ 從食鹽到漂白水",render(m){
 
 const nav=$("nav"),main=$("main");
 const KEEP={};
-function show(i){cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");while(main.firstChild)main.removeChild(main.firstChild);if(KEEP[i]){main.appendChild(KEEP[i]);}else{const d=document.createElement("div");KEEP[i]=d;main.appendChild(d);ST[i].render(d);}
+function show(i){cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");while(main.firstChild)main.removeChild(main.firstChild);if(KEEP[i]){main.appendChild(KEEP[i]);}else{const d=document.createElement("div");KEEP[i]=d;main.appendChild(d);CORE.mount(d,"elec",i,b=>ST[i].render(b));}
  const f=document.createElement("div");f.className="card";f.style.cssText="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center";
  f.innerHTML=(i>0?`<button class="btn alt" data-go="${i-1}">← 回到 ${ST[i-1].t}</button>`:"<span></span>")+(i<ST.length-1?`<button class="btn" data-go="${i+1}">完成了，前往 ${ST[i+1].t} →</button>`:`<span class="note">這是最後一站。</span>`);
  f.onclick=e=>{const b=e.target.closest("[data-go]");if(b){show(+b.dataset.go);scrollTo({top:0,behavior:"smooth"});try{if(window.parent!==window)window.parent.postMessage({type:"echem-top"},"*");}catch(e){}}};main.appendChild(f);}

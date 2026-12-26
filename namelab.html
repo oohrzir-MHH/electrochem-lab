@@ -58,6 +58,7 @@ select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:4px 8px;borde
 </header>
 <main id="main"></main>
 
+<script src="core.js"></script>
 <script>
 {
 const ULX=a=>`<ul style="margin:4px 0;padding-left:20px">${a.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`;
@@ -542,7 +543,7 @@ ST.push({t:"⑤ 電表與電動勢",render(m){
 let cur=0;
 const nav=$("nav"),main=$("main");
 const KEEP={};
-function show(i){animStop();cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");while(main.firstChild)main.removeChild(main.firstChild);if(KEEP[i]){main.appendChild(KEEP[i]);}else{const d=document.createElement("div");KEEP[i]=d;main.appendChild(d);ST[i].render(d);}
+function show(i){animStop();cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");while(main.firstChild)main.removeChild(main.firstChild);if(KEEP[i]){main.appendChild(KEEP[i]);}else{const d=document.createElement("div");KEEP[i]=d;main.appendChild(d);CORE.mount(d,"name",i,b=>ST[i].render(b));}
  const f=document.createElement("div");f.className="card";f.style.cssText="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center";
  f.innerHTML=(i>0?`<button class="btn alt" data-go="${i-1}">← 回到 ${ST[i-1].t}</button>`:"<span></span>")+(i<ST.length-1?`<button class="btn" data-go="${i+1}">完成了，前往 ${ST[i+1].t} →</button>`:`<span class="note">這是最後一站。</span>`);
  f.onclick=e=>{const b=e.target.closest("[data-go]");if(b){show(+b.dataset.go);scrollTo({top:0,behavior:"smooth"});try{if(window.parent!==window)window.parent.postMessage({type:"echem-top"},"*");}catch(e){}}};main.appendChild(f);}

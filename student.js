@@ -1,4 +1,4 @@
-import { auth, db, signInAnonymously, onAuthStateChanged, doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp, $, esc, openPortfolio, statusOf, allQuestions } from "./common.js";
+import { auth, db, signInAnonymously, onAuthStateChanged, signOut, doc, getDoc, setDoc, collection, query, where, getDocs, serverTimestamp, $, esc, openPortfolio, statusOf, allQuestions } from "./common.js";
 
 let uid = null, me = null, recs = {};
 const SKEY = "echem_session";
@@ -6,7 +6,7 @@ const load = () => { try { return JSON.parse(localStorage.getItem(SKEY)); } catc
 const keep = v => { try { v ? localStorage.setItem(SKEY, JSON.stringify(v)) : localStorage.removeItem(SKEY); } catch { } };
 
 // ---------- 分頁 ----------
-const TABS = ["concept", "lab", "electrolysis", "refs", "me"];
+const TABS = ["concept", "lab", "electrolysis", "refs", "map", "me"];
 function show() {
   if (!me) { TABS.forEach(t => $(t).classList.add("hide")); $("login").classList.remove("hide"); return; }
   $("login").classList.add("hide");
@@ -14,13 +14,15 @@ function show() {
   TABS.forEach(x => $(x).classList.toggle("hide", x !== t));
   document.querySelectorAll("#nav a").forEach(a => a.classList.toggle("on", a.getAttribute("href") === "#" + t));
   if (t === "me") drawMe();
+  if (t === "map") $("mapBox").innerHTML = CORE.map(recs);
   const f = document.querySelector(`#${t} iframe.lab`); if (f) setTimeout(() => f.scrollIntoView({ behavior: "smooth" }), 50);
 }
 addEventListener("hashchange", show);
 
 // ---------- 登入 ----------
-let room = null;
+let room = null, switching = false;
 onAuthStateChanged(auth, async u => {
+  if (switching) return;
   if (!u) { try { await signInAnonymously(auth); } catch (e) { $("lmsg").textContent = "無法連線，請確認網路後重新整理。"; } return; }
   uid = u.uid;
   const s = load();
@@ -44,9 +46,16 @@ $("join").onclick = async () => {
   if (!room || !seat || !name) { $("lmsg").textContent = "請填座號和真實姓名。"; return; }
   $("join").disabled = true;
   try {
+    // 同一台裝置換人或換教室：換一個新的身分，清掉上一位的作答，才不會看到或蓋掉別人的答案
+    const now = room.code + "|" + +seat; let last = null; try { last = localStorage.getItem("echem_last"); } catch { }
+    const other = last && last !== now;
+    if (other) {
+      Object.keys(localStorage).filter(k => k.startsWith("echem:") || k === "lab_pred").forEach(k => localStorage.removeItem(k));
+      if (auth.currentUser) { switching = true; await signOut(auth); uid = (await signInAnonymously(auth)).user.uid; }
+    }
     await setDoc(doc(db, "classrooms", room.code, "students", uid), { uid, seat: +seat, name, joinedAt: serverTimestamp() });
     me = { uid, code: room.code, seat: +seat, name, school: room.school, year: room.year, className: room.className };
-    keep(me); await enter();
+    keep(me); if (other) { location.reload(); return; } await enter();
   } catch (e) { $("lmsg").textContent = "登入失敗：" + e.message; $("join").disabled = false; }
 };
 $("out").onclick = () => { keep(null); me = null; location.hash = ""; location.reload(); };
@@ -54,8 +63,10 @@ $("out").onclick = () => { keep(null); me = null; location.hash = ""; location.r
 async function enter() {
   $("who").textContent = `${me.school}｜${me.className}｜${me.seat} 號 ${me.name}`;
   $("nav").classList.remove("hide");
+  try { localStorage.setItem("echem_last", me.code + "|" + me.seat); } catch { }
   const snap = await getDocs(query(collection(db, "classrooms", me.code, "answers"), where("studentUid", "==", uid)));
   recs = {}; snap.forEach(d => { const v = d.data(); recs[v.qid] = v; });
+  CORE.missing(recs).forEach(record);
   show();
 }
 
@@ -67,12 +78,24 @@ addEventListener("message", async e => {
   const d = e.data || {}, f = frameOf(e.source);
   if (d.type === "echem-height") return; // 實驗室用固定高度、內部捲動，示意圖才能固定在畫面上方
   if (d.type === "echem-top") { if (f) f.scrollIntoView({ behavior: "smooth" }); return; }
-  if (d.type !== "echem-record" || !me) return;
+  if (d.type === "echem-record" && me) record(d);
+});
+function record(d) {
   const tab = PAGE_TAB[d.page] ?? 0, qid = (d.page || "name") + "_" + d.qid;
   if (recs[qid] && recs[qid].done) return; // 已完成的題目保留第一次的結果
   const data = { studentUid: uid, seat: me.seat, name: me.name, qid, tab, st: d.st ?? 0, stt: d.stt || "", ord: d.ord ?? 0, stem: String(d.stem || "").replace(/\{\d\}/g, "＿＿"), kind: d.kind || (d.opts ? "choice" : "fill"), opts: d.opts || null, a: d.a ?? null, exp: plain(d.x), attempts: d.attempts || [], done: !!d.result, result: d.result || null, updatedAt: serverTimestamp() };
-  try { await setDoc(doc(db, "classrooms", me.code, "answers", uid + "_" + qid), data); recs[qid] = data; } catch (err) { console.error(err); }
-});
+  recs[qid] = data; if (location.hash === "#map") $("mapBox").innerHTML = CORE.map(recs);
+  save(qid, data);
+}
+// 存檔失敗就留著，每 10 秒或網路恢復時再送一次
+const unsent = new Map();
+async function save(qid, data) {
+  try { await setDoc(doc(db, "classrooms", me.code, "answers", uid + "_" + qid), data); if (unsent.get(qid) === data) unsent.delete(qid); }
+  catch (err) { console.error(err); unsent.set(qid, data); }
+  $("unsent").classList.toggle("hide", !unsent.size);
+}
+const resend = () => { if (me) unsent.forEach((data, qid) => save(qid, data)); };
+setInterval(resend, 10000); addEventListener("online", resend);
 
 // ---------- 學習歷程 ----------
 function drawMe() {

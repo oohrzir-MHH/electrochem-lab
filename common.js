@@ -3,6 +3,7 @@ import { getAuth, signInAnonymously, onAuthStateChanged, GoogleAuthProvider, sig
 import { getFirestore, doc, getDoc, setDoc, collection, query, where, onSnapshot, getDocs, serverTimestamp, deleteDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { firebaseConfig } from "./firebase-config.js";
 import { QUESTIONS } from "./questions.js";
+import "./core.js";
 
 export const app = initializeApp(firebaseConfig);
 export const auth = getAuth(app);
@@ -23,6 +24,7 @@ export function order(q, seed) {
 // 作答狀態：rec = {attempts:[{c,ok}], done, result:'first'|'second'|'revealed'}
 export function statusOf(rec) {
   if (!rec || !rec.attempts?.length) return "none";
+  if (rec.result === "later") return rec.attempts.at(-1).ok === false ? "revealed" : "second"; // 預測題、表格題沒有一次答對
   if (rec.result) return rec.result;
   return "trying";
 }
@@ -69,7 +71,7 @@ export function allQuestions(...recSets) {
 export const attText = (q, a) => (a.c != null && q.opts ? q.opts[a.c] : (a.v || []).join("／")) || "";
 export function openPortfolio(info, recs, list) {
   const lab = { first: "第 1 次答對", second: "看提示後答對", revealed: "公布答案", trying: "作答中", none: "未作答" };
-  const rows = list.map((q, n) => {
+  const rows = list.filter(q => !CORE.isCore(q.id)).map((q, n) => {
     const r = recs[q.id]; const s = statusOf(r);
     const tries = (r?.attempts || []).map((a, k) => `第 ${k + 1} 次：${esc(attText(q, a))}　${q.kind === "text" ? "" : a.ok ? "✓" : "✗"}`).join("<br>");
     return `<section><h3>${n + 1}. ${esc(q.stem)}</h3><p class="m">${esc(tabLabel(q))}｜結果：<b>${q.kind === "text" ? (r ? "已送出" : "未作答") : lab[s]}</b></p>
@@ -80,6 +82,6 @@ export function openPortfolio(info, recs, list) {
   w.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>學習歷程_${esc(info.className)}_${esc(info.seat)}_${esc(info.name)}</title>
   <style>body{font:15px/1.6 "Noto Sans TC",system-ui,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#191c1f}h1{font-size:22px}h3{font-size:16px;margin:16px 0 4px}.m{color:#5b6168;margin:0}section{border-bottom:1px solid #ddd;padding-bottom:8px;break-inside:avoid}button{font-size:16px;padding:8px 16px}@media print{button{display:none}}</style></head><body>
   <button onclick="print()">下載 PDF（列印 → 另存為 PDF）</button>
-  <h1>電化學學習歷程</h1><p>${esc(info.school)}｜${esc(info.year)} 學年度｜${esc(info.className)}｜座號 ${esc(info.seat)}｜${esc(info.name)}</p><p class="m">匯出時間：${new Date().toLocaleString("zh-TW")}</p>${rows}</body></html>`);
+  <h1>電化學學習歷程</h1><p>${esc(info.school)}｜${esc(info.year)} 學年度｜${esc(info.className)}｜座號 ${esc(info.seat)}｜${esc(info.name)}</p><p class="m">匯出時間：${new Date().toLocaleString("zh-TW")}</p><h2>我的思考地圖</h2>${CORE.map(recs, true)}<h2 style="break-before:page">逐題作答紀錄</h2>${rows}</body></html>`);
   w.document.close();
 }

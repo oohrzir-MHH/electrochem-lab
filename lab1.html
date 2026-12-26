@@ -59,6 +59,7 @@ select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:4px 8px;borde
 <nav id="nav"></nav>
 </header>
 <main id="main"></main>
+<script src="core.js"></script>
 <script>
 {
 const ULX=a=>`<ul style="margin:4px 0;padding-left:20px">${a.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`;
@@ -139,7 +140,8 @@ function meterSvg(s,bk,rd,txt){if(!s)return;const W=s.clientWidth||420,H=s.clien
  <path d="M ${lx} ${y0-24} V ${ym} H ${mid-44}" fill="none" stroke="#222" stroke-width="3"/><path d="M ${mid+44} ${ym} H ${rx} V ${y0-24}" fill="none" stroke="var(--pos)" stroke-width="3"/>
  <rect x="${mid-44}" y="${ym-18}" width="88" height="36" rx="7" fill="#1f2937"/><text x="${mid}" y="${ym+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#a7f3d0" font-family="ui-monospace,monospace">${txt||"— V"}</text>
  <text x="${(lx+mid-44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">黑（零點）</text><text x="${(rx+mid+44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pos)">紅</text>`;}
-const close=(sum,next)=>({html:`<div class="def" style="border-color:var(--cu)"><b>本站小結</b><div>${fx(sum)}</div>${next?`<p><b>下一站：</b>${next}</p>`:""}</div>`});
+const ul=ULX;
+const close=(sum,next)=>({html:`<div class="def sum" style="border-color:var(--cu)"><b>本站小結</b><div>${fx(sum)}</div>${next?`<p><b>下一站：</b>${next}</p>`:""}</div>`});
 
 const ST=[];
 // ---------- 第 1 站：兩種順序 ----------
@@ -164,6 +166,7 @@ ST.push({t:"① 兩種順序",render(m){
   if(extra.length)t+=`多選了：${extra.map(s=>s+" "+NM[s]).join("、")}。它和相鄰元素的前後順序其實沒有對調${extra.includes("K")?"（K 在高中表往後一格，是因為前面多了 Li）":""}。`;
   t+=` 提示：一格一格往下對照兩邊相鄰的元素，也要注意只出現在一邊的元素。</p></div>`;$("fb1").innerHTML=t;};
  const go=()=>chain($("flow1"),[
+  CORE.step3(),
   {q:"鈉碰到水會劇烈反應、甚至起火；鈣和水反應溫和得多。可是電位表上，鈣（−2.87 V）比鈉（−2.71 V）更負。從這兩件事來看，下列哪一個說法最合理？",
    o:["兩種順序比較的是不同的東西","電位表的數據量錯了","國中的活性表寫錯了","鈣其實比鈉更容易和水反應"],a:0,
    h:"兩張表都是實驗量出來的，都沒有錯。那麼它們各自「比較」的，會不會不是同一件事？",
@@ -172,6 +175,7 @@ ST.push({t:"① 兩種順序",render(m){
    b:[{k:["速率","快慢","速度","劇烈","快"],bank:["快慢（速率）","能量","溫度","顏色"],ans:"快慢（速率）"},{k:["能量","能","電位能","放熱"],bank:["能量","快慢（速率）","質量","體積"],ans:"能量"}],
    h:"「鈉和水反應很劇烈」描述的是反應「多快」；電位的單位 V ＝ J/C，是每 1 C 電荷的什麼？",
    x:"活性看反應的快慢（速率）；電位看每 1 C 電荷伴隨的能量，不是整個反應的總能量（總能量會隨反應量改變，每單位電荷的能量不會）。能量大的反應，不一定反應得快。"},
+  CORE.step3b(),
   {html:`<h3 style="margin-top:14px">先寫下你的想法（不評分）</h3><p>國中已經有活性順序了，高中為什麼還要用電位來排？兩種排法各有什麼用處？先寫下你現在的想法，最後一站會回來看。</p><textarea id="pred" rows="3" style="width:100%;font:16px 'Noto Sans TC',sans-serif;border-radius:10px;border:1.5px solid var(--line);padding:8px;background:var(--card);color:var(--ink)"></textarea><div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="savePred">記下我的想法</button><span class="note" id="predOk"></span></div>`,wait:1,
    after:(d,nx)=>{$("savePred").onclick=()=>{const v=$("pred").value.trim();if(!v){$("predOk").textContent="先寫一點想法。";return;}try{localStorage.setItem("lab_pred",v);}catch(e){}window.LAB_PRED=v;report(mkmeta("預測：為什麼高中要用電位"),"預測：為什麼高中要用電位",{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$("predOk").textContent="已記下。";$("savePred").disabled=true;nx();};}},
   close("兩種順序都沒錯：活性比的是反應的快慢，電位比的是每單位電荷伴隨的能量。","電位是可以用電表量的數字。先量量看幾組電池，看看這些數字有什麼性質。")
@@ -284,7 +288,7 @@ ST.push({t:"④ 合併三張表：標準氫電極",render(m){
  $("mt").onclick=e=>{const b=e.target.closest("[data-z]");if(!b||solved)return;zero=b.dataset.z;draw();
   const miss=LABS.filter(L=>val(L,zero)==null).map(L=>L.n);
   if(miss.length){$("mfb").innerHTML=`<div class="fb hint"><b>${zero}（${NM[zero]}）不能當共用零點。</b><p>${miss.join("、")}沒有量 ${zero}，那張表沒辦法直接換算。要選一種「三間實驗室都量過」的金屬。</p></div>`;return;}
-  solved=true;$("mfb").innerHTML=`<div class="fb ok"><b>合併成功！</b><p>以 ${zero} 為共用零點，每張表的每個數字都減掉該表中 ${zero} 的讀數，三張表就對得起來了。換零點只是每個數字加上同一個值，差值不變。</p></div>`;
+  solved=true;$("mfb").innerHTML=`<div class="fb ok"><b>合併成功！</b><p>以 ${zero} 為共用零點，每張表的每個數字都減掉該表中 ${zero} 的讀數，三張表就對得起來了。</p></div>`;
   chain($("flow4"),[
    {q:"剛剛只有 Zn 三間都量過，才能當共用零點。如果全世界每間實驗室都各選各的零點，會發生什麼事？",o:["每次交換數據都要找共同金屬來換算","沒有問題，數字本來就該不同","電位差也會跟著不同","電池會量不準"],a:0,
     h:"你剛剛換算三張表花了多少工夫？如果是一百間實驗室、每間量的金屬都不同呢？",x:"每次交換數據都要先找共同的金屬來換算，又麻煩又容易出錯。所以化學家約定一個全世界共用的零點。"},
@@ -329,7 +333,7 @@ ST.push({t:"⑤ 回到最初的問題",render(m){
 
 const nav=$("nav"),main=$("main");
 const KEEP={};
-function show(i){cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");while(main.firstChild)main.removeChild(main.firstChild);if(KEEP[i]){main.appendChild(KEEP[i]);}else{const d=document.createElement("div");KEEP[i]=d;main.appendChild(d);ST[i].render(d);}
+function show(i){cur=i;SEQ=0;nav.innerHTML=ST.map((s,k)=>`<button class="${k===i?"on":""}" data-i="${k}">${s.t}</button>`).join("");while(main.firstChild)main.removeChild(main.firstChild);if(KEEP[i]){main.appendChild(KEEP[i]);}else{const d=document.createElement("div");KEEP[i]=d;main.appendChild(d);CORE.mount(d,"lab",i,b=>ST[i].render(b));}
  const f=document.createElement("div");f.className="card";f.style.cssText="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center";
  f.innerHTML=(i>0?`<button class="btn alt" data-go="${i-1}">← 回到 ${ST[i-1].t}</button>`:"<span></span>")+(i<ST.length-1?`<button class="btn" data-go="${i+1}">完成了，前往 ${ST[i+1].t} →</button>`:`<span class="note">這是最後一站。</span>`);
  f.onclick=e=>{const b=e.target.closest("[data-go]");if(b){show(+b.dataset.go);scrollTo({top:0,behavior:"smooth"});try{if(window.parent!==window)window.parent.postMessage({type:"echem-top"},"*");}catch(e){}}};main.appendChild(f);}
