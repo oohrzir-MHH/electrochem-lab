@@ -408,8 +408,8 @@ ST.push({t:"② 誰先搶到電子",render(m){
   {q:"陽極的產物最可能是什麼？附近的溶液會怎麼變？",o:["O₂，附近變酸性","SO₂，附近變鹼性","H₂，附近變鹼性","Cu，溶液不變"],a:0,
    h:"陽極是「失去」電子的地方。上面的半反應產生了什麼氣體？還產生了什麼離子？",
    x:ul(["陽極：2H₂O → O₂ ＋ 4H⁺ ＋ 4e⁻，產生氧氣。","同時產生 H⁺，陽極附近變酸性（第 ⑤ 站會用指示劑看到）。"])},
-  {html:`<h3 style="margin-top:14px">電源至少要給多少電壓？</h3>`+def("怎麼算最小外加電壓",ul(["<b>回想電池</b>（相對電位實驗室第 ② 站）：兩條半反應配成電池，電壓 ＝ 電位高的那條 − 電位低的那條。","<b>回想充電</b>（本實驗室第 ① 站）：要把反應倒著逼，外加電壓至少要等於那個電位差（手機要 ＞3.7 V）。","<b>電解也一樣</b>：陰極那條（被逼著得電子）和陽極那條（被逼著失電子）的電位差，就是電源至少要補的電壓。","<b>算法</b>：最小外加電壓 ＝ 陽極那條的還原電位 − 陰極那條的還原電位。","<b>延伸（看懂舊題目）</b>：有些題目用「氧化電位」，它就是還原電位的相反數（把反應式倒過來寫）。用哪一種算，答案都一樣；本實驗室一律只用還原電位。"]))+`<div class="def">${ul(["陰極：Cu²⁺ ＋ 2e⁻ → Cu　＋0.34 V","陰極（另一條路）：2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻　−0.83 V","陽極：O₂ ＋ 4H⁺ ＋ 4e⁻ → 2H₂O　＋1.23 V（實際往左進行）"])}</div>`},
-  {q:"用上面的半反應：如果陰極析出銅、陽極產生氧氣，電源至少要提供多少電壓？",o:["約 0.89 V","約 2.06 V","約 1.57 V","約 0.34 V"],a:0,
+  {html:`<h3 style="margin-top:14px">電源至少要給多少電壓？</h3>`+def("怎麼估算最小外加電壓",ul(["<b>回想電池</b>（相對電位實驗室第 ② 站）：兩條半反應配成電池，電壓 ＝ 電位高的那條 − 電位低的那條。","<b>回想充電</b>（本實驗室第 ① 站）：要把反應倒著逼，外加電壓至少要等於那個電位差（手機要 ＞3.7 V）。","<b>電解也一樣</b>：陰極那條（被逼著得電子）和陽極那條（被逼著失電子）的電位差，就是電源至少要補的電壓。","<b>算法</b>：最小外加電壓 ＝ 陽極那條的還原電位 − 陰極那條的還原電位。","<b>注意</b>：這是把表上的標準電位直接相減的估算值，用來比較「哪一組最省能量」。實際需要的電壓會隨濃度、酸鹼性、溫度改變，還要再加上過電壓（第 ④ 站）。","<b>延伸（看懂舊題目）</b>：有些題目用「氧化電位」，它就是還原電位的相反數（把反應式倒過來寫）。用哪一種算，答案都一樣；本實驗室一律只用還原電位。"]))+`<div class="def">${ul(["陰極：Cu²⁺ ＋ 2e⁻ → Cu　＋0.34 V","陰極（另一條路）：2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻　−0.83 V","陽極：O₂ ＋ 4H⁺ ＋ 4e⁻ → 2H₂O　＋1.23 V（實際往左進行）"])}</div>`},
+  {q:"用上面的半反應估算：如果陰極析出銅、陽極產生氧氣，電源至少要提供多少電壓？",o:["約 0.89 V","約 2.06 V","約 1.57 V","約 0.34 V"],a:0,
    h:"陽極那條 − 陰極那條：1.23 − 0.34 ＝ ？",
    x:ul(["1.23 − 0.34 ＝ 0.89 V。","如果陰極改由水得電子：1.23 −（−0.83）＝ 2.06 V，比較費力。","所以「還原電位最高的先得電子」，就是「電源最省能量的那一條路」。（實際還要多加一點電壓，第 ④ 站會談。）"])},
   {html:`<p style="margin-top:10px">預測完了，通電看看。</p><button class="btn" id="go2">通電</button>`,wait:1,after:(d,nx)=>{$("go2").onclick=()=>{C.set({run:true});$("go2").disabled=true;nx();};}},
@@ -439,7 +439,7 @@ ST.push({t:"② 誰先搶到電子",render(m){
       if(miss.length||extra.length){$("ckx").innerHTML=`<div class="fb bad"><b>再看一次</b>${ul([...miss,...extra,"提示：先看溶液裡有哪些粒子；陰極候選是會「得到」電子的（陽離子、H₂O 的左側），陽極候選是會「失去」電子的（陰離子、H₂O 的右側）。"])}</div>`;return;}
       const rows=[];S.Kc.forEach(x=>S.Ac.forEach(y=>rows.push([x,y,+(HR[y].e-HR[x].e).toFixed(2)])));rows.sort((p,q)=>p[2]-q[2]);
       const kP=[...new Set(S.Kc.map(x=>HR[x].p))],aP=[...new Set(S.Ac.map(x=>HR[x].p))];
-      $("ckx").innerHTML=`<div class="fb ok"><b>候選者正確！</b></div><p><b>數據：每一種組合需要的最小外加電壓</b>（陽極那條 − 陰極那條）</p><table style="width:100%"><tr><th>陰極得電子</th><th>陽極失電子</th><th>最小電壓</th></tr>${rows.map(([x,y,v])=>`<tr><td>${nm(x)} → ${HR[x].p}<br><span class="note">${HR[x].e.toFixed(2)} V</span></td><td>${nm(y)} → ${HR[y].p}<br><span class="note">＋${HR[y].e.toFixed(2)} V</span></td><td><b>${HR[y].e.toFixed(2)} − (${HR[x].e.toFixed(2)})<br>＝ ${v.toFixed(2)} V</b></td></tr>`).join("")}</table>
+      $("ckx").innerHTML=`<div class="fb ok"><b>候選者正確！</b></div><p><b>數據：每一種組合的最小外加電壓估算值</b>（陽極那條 − 陰極那條）</p><p class="note">用標準電位相減，只用來比較哪一組最省能量，不是實際要加的電壓。熔融態沒有水，和水溶液的標準電位差更多。</p><table style="width:100%"><tr><th>陰極得電子</th><th>陽極失電子</th><th>最小電壓</th></tr>${rows.map(([x,y,v])=>`<tr><td>${nm(x)} → ${HR[x].p}<br><span class="note">${HR[x].e.toFixed(2)} V</span></td><td>${nm(y)} → ${HR[y].p}<br><span class="note">＋${HR[y].e.toFixed(2)} V</span></td><td><b>${HR[y].e.toFixed(2)} − (${HR[x].e.toFixed(2)})<br>＝ ${v.toFixed(2)} V</b></td></tr>`).join("")}</table>
        <p>依據數據選產物：陰極 <select id="pk" style="font-size:16px"><option value="">選</option>${kP.map(o=>`<option>${o}</option>`).join("")}</select>　陽極 <select id="pa" style="font-size:16px"><option value="">選</option>${aP.map(o=>`<option>${o}</option>`).join("")}</select></p><button class="btn" id="vf">通電驗證</button><div id="vfx"></div>`;
       $("vf").onclick=()=>{const pk=$("pk").value,pa=$("pa").value;if(!pk||!pa){$("vfx").innerHTML=`<p class="note">兩極都要先預測。</p>`;return;}
        C.set({run:true});const okK=pk===HR[S.K].p,okA=pa===HR[S.A].p;report(mkmeta("預測產物："+S.t),"預測產物："+S.t,{kind:"predict"},[{v:[pk,pa],ok:okK&&okA,at:Date.now()}],okK&&okA?"first":"later");
@@ -473,12 +473,13 @@ function plate(an,sl){// 回傳結果
  const carbonGold=an==="C"&&sl==="Gold";
  if(carbonGold){gas="Cl₂";anode="Cl₂";why.pop();why.push("依電位表應該是 H₂O 先失電子產生 O₂，但實驗上產生的是 Cl₂——和預測不同！原因留到第 ④ 站揭曉。");}
  const cat=sl==="Gold"?"Au":"Cu";const cwhy=sl==="Gold"?"陰極候選：AuCl₄⁻（＋1.00 V）、Cu²⁺（若有，＋0.34 V）、H₂O（−0.83 V）。金的還原電位最高，只有金析出。":"陰極候選：Cu²⁺（＋0.34 V）、H₂O（−0.83 V）。Cu²⁺ 先得到電子，析出銅。";
+ const same=dis.length===1&&dis[0][0]===cat; // 只有鍍層金屬自己溶解時，離子才補得回來
  let soln;const ion=sl==="Gold"?"金離子":"Cu²⁺";
  if(!dis.length)soln=`${ion}只被陰極用掉、沒有補充，濃度越來越低。`;
- else if(dis.length===1&&dis[0][0]===cat)soln=`陽極溶出多少 ${cat}，陰極就析出多少，${ion}濃度幾乎不變——這就是電鍍、精煉能長時間進行的原因。`;
- else soln=`陽極溶出 ${dis.map(m=>m[0]).join("、")}，陰極只析出 ${cat}；${dis.some(m=>m[0]!==cat)?"不會析出的離子（例如 Cu²⁺）留在溶液裡越積越多。":""}`;
+ else if(same)soln=`陽極溶出多少 ${cat}，陰極就析出多少，${ion}濃度幾乎不變——這就是電鍍、精煉能長時間進行的原因。`;
+ else soln=`陽極溶出 ${dis.map(m=>m[0]).join("、")}，陰極只析出 ${cat}。${dis.some(m=>m[0]===cat)?`兩極流過的電子一樣多，但陽極有一部分電子是銅給的，所以溶出的金比析出的金少，${ion}慢慢變少`:`陽極溶出的不是 ${cat}，${ion}只被用掉、沒有補充，越來越少`}；Cu²⁺ 留在溶液裡越積越多。`;
  if(slime.length)why.push(`比較不活潑、沒溶解的 ${slime.join("、")} 從陽極脫落，沉到底下成為<b>陽極泥</b>。`);
- return {anode,cat,why,cwhy,soln,slime:slime.length>0,dis:dis.length>0,gas,carbonGold};}
+ return {anode,cat,why,cwhy,soln,slime:slime.length>0,dis:dis.length>0,same,gas,carbonGold};}
 function cell3(s){let an="Au",sl="Gold",run=false,t0=performance.now();
  const bub=[...Array(8)].map((_,i)=>({dx:(i%4)*7-10,ph:i/8}));
  const frame=now=>{const r=plate(an,sl),tt=(now-t0)/1000,k=run?Math.min(1,tt/6):0,S=SL[sl],A=AN[an];
@@ -545,14 +546,14 @@ ST.push({t:"③ 鍍金湯匙",render(m){
      $("pr3").innerHTML=`<p>陽極：<select id="pa3" style="font-size:16px"><option value="">選</option><option>陽極溶解</option><option>O₂</option><option>Cl₂</option></select>　陰極：<select id="pk3" style="font-size:16px"><option value="">選</option><option>Cu</option><option>Au</option><option>H₂</option></select></p>
      <p>溶液中原本的金屬離子：<select id="ps3" style="font-size:16px"><option value="">選</option><option value="down">越來越少</option><option value="same">幾乎不變</option></select></p><button class="btn" id="vf3">通電驗證</button><div id="vx3"></div>`;
      $("vf3").onclick=()=>{const pa=$("pa3").value,pk=$("pk3").value,ps=$("ps3").value;if(!pa||!pk||!ps){$("vx3").innerHTML=`<p class="note">三項都要先預測。</p>`;return;}
-      C.set({run:true});const sAns=r.dis&&!(an==="K"&&false)?"same":"down";const okS=(r.dis?"same":"down")===ps;const ok=pa===r.anode&&pk===r.cat&&okS;
+      C.set({run:true});const okS=(r.same?"same":"down")===ps;const ok=pa===r.anode&&pk===r.cat&&okS;
       report(mkmeta("鍍金預測："+an+"+"+sl),"鍍金預測："+AN[an].t+"＋"+SL[sl].t,{kind:"predict"},[{v:[pa,pk,ps],ok,at:Date.now()}],ok?"first":"later");
       $("vx3").innerHTML=def(ok?"預測正確！":"和預測不一樣，看看原因",ul([`<b>陽極：${r.anode}</b>`,...r.why,`<b>陰極：${r.cat}</b>　${r.cwhy}`,`<b>溶液</b>：${r.soln}`]));
-      done.add(an+sl);$("dn3").textContent=`已完成 ${done.size} 組`;const sv={down:"越來越少",same:"幾乎不變"};$("log3").insertAdjacentHTML("beforeend",`<tr><td>${$("log3").rows.length}</td><td>${AN[an].t.split("（")[0]}</td><td>${SL[sl].t.split("（")[0]}</td><td>${pa}／${pk}／${sv[ps]}</td><td>${r.anode}／${r.cat}／${r.dis?"幾乎不變":"越來越少"}</td><td>${ok?"✓":"✗"}</td></tr>`);if(!fin&&done.size>=3&&done.has("KGold")){fin=true;nx();}};};
+      done.add(an+sl);$("dn3").textContent=`已完成 ${done.size} 組`;const sv={down:"越來越少",same:"幾乎不變"};$("log3").insertAdjacentHTML("beforeend",`<tr><td>${$("log3").rows.length}</td><td>${AN[an].t.split("（")[0]}</td><td>${SL[sl].t.split("（")[0]}</td><td>${pa}／${pk}／${sv[ps]}</td><td>${r.anode}／${r.cat}／${r.same?"幾乎不變":"越來越少"}</td><td>${ok?"✓":"✗"}</td></tr>`);if(!fin&&done.size>=3&&done.has("KGold")){fin=true;nx();}};};
     $("an3").onclick=e=>{const c=e.target.closest("[data-a]");if(c){an=c.dataset.a;draw();}};$("sl3").onclick=e=>{const c=e.target.closest("[data-l]");if(c){sl=c.dataset.l;draw();}};}},
   {q:"用 K 金棒（金＋銅＋少量鉑）當陽極時，三種金屬各跑到哪裡？",o:["金和銅溶解；只有金析出；鉑成陽極泥","三種金屬都溶解，也都析出在湯匙上","只有金溶解，銅和鉑都成為陽極泥","金、銅都析出在湯匙上，鉑留在溶液"],a:0,
    h:"陽極：還原電位比 Au（＋1.00）低的會溶解，比它高的不溶。陰極：溶液裡誰的還原電位最高？",
-   x:ul(["陽極：Cu（＋0.34）、Au（＋1.00）溶解；Pt（＋1.18）比較不活潑，不溶解，脫落成<b>陽極泥</b>。","陰極：金的還原電位最高，只有金析出；Cu²⁺ 留在溶液裡。","所以不純的 K 金，可以經由電解變成純金：這就是<b>電解精煉</b>。課本的粗銅精煉也是同一個道理，陽極泥裡還能回收金、銀等貴金屬。"])},
+   x:ul(["陽極：Cu（＋0.34）、Au（＋1.00）溶解；Pt（＋1.18）比較不活潑，不溶解，脫落成<b>陽極泥</b>。","陰極：金的還原電位最高，只有金析出；Cu²⁺ 留在溶液裡，越積越多。","銅也提供了一部分電子，所以溶出的金比析出的金少，溶液裡的金離子會慢慢變少，要定期補充。","所以不純的 K 金，可以經由電解變成純金：這就是<b>電解精煉</b>。課本的粗銅精煉也是同一個道理，陽極泥裡還能回收金、銀等貴金屬。"])},
   {q:"電鍍、精煉都要用和鍍層「同一種金屬」當陽極。最主要的好處是什麼？",o:["溶液中的金屬離子濃度幾乎不變","陽極比較便宜，可以省錢","這樣才不需要外加電源","陽極不會失去電子，比較耐用"],a:0,
    h:"比較碳棒陽極和金棒陽極時，溶液的變化。",
    x:ul(["陽極溶出多少金屬離子，陰極就析出多少，溶液濃度幾乎不變，可以長時間穩定電鍍。","還是要外加電源：電鍍是電解，不會自己發生。"])},
