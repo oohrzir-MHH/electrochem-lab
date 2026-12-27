@@ -50,7 +50,9 @@ $("join").onclick = async () => {
     const now = room.code + "|" + +seat; let last = null; try { last = localStorage.getItem("echem_last"); } catch { }
     const other = last && last !== now;
     if (other) {
-      Object.keys(localStorage).filter(k => k.startsWith("echem:") || k === "lab_pred").forEach(k => localStorage.removeItem(k));
+      const old = {}; Object.keys(localStorage).filter(k => k.startsWith("echem:") || k === "lab_pred").forEach(k => { old[k] = localStorage.getItem(k); localStorage.removeItem(k); });
+      try { localStorage.setItem("echem_seat|" + last, JSON.stringify(old)); } catch { }
+      try { Object.entries(JSON.parse(localStorage.getItem("echem_seat|" + now) || "{}")).forEach(([k, v]) => localStorage.setItem(k, v)); localStorage.removeItem("echem_seat|" + now); } catch { }
       if (auth.currentUser) { switching = true; await signOut(auth); uid = (await signInAnonymously(auth)).user.uid; }
     }
     await setDoc(doc(db, "classrooms", room.code, "students", uid), { uid, seat: +seat, name, joinedAt: serverTimestamp() });
@@ -65,8 +67,11 @@ async function enter() {
   $("nav").classList.remove("hide");
   try { localStorage.setItem("echem_last", me.code + "|" + me.seat); } catch { }
   const snap = await getDocs(query(collection(db, "classrooms", me.code, "answers"), where("studentUid", "==", uid)));
-  recs = {}; snap.forEach(d => { const v = d.data(); recs[v.qid] = v; });
+  recs = {}; const inDb = {}; try { recs = JSON.parse(localStorage.getItem("echem:recs") || "{}"); } catch { }
+  snap.forEach(d => { const v = d.data(), o = recs[v.qid]; inDb[v.qid] = Math.max(inDb[v.qid] || 0, v.attempts?.length || 0); if (!o || (v.attempts?.length || 0) > (o.attempts?.length || 0)) recs[v.qid] = v; });
   CORE.missing(recs).forEach(record);
+  Object.entries(recs).forEach(([q, r]) => { if ((r.attempts?.length || 0) > (inDb[q] || 0)) { // 本機有、雲端沒有（存檔失敗或換過座號）就補送
+      r = { ...r, studentUid: uid, updatedAt: serverTimestamp() }; recs[q] = r; save(q, r); } });
   show();
 }
 
@@ -82,18 +87,33 @@ addEventListener("message", async e => {
 });
 function record(d) {
   const tab = PAGE_TAB[d.page] ?? 0, qid = (d.page || "name") + "_" + d.qid;
-  if (recs[qid] && recs[qid].done) return; // 已完成的題目保留第一次的結果
-  const data = { studentUid: uid, seat: me.seat, name: me.name, qid, tab, st: d.st ?? 0, stt: d.stt || "", ord: d.ord ?? 0, stem: String(d.stem || "").replace(/\{\d\}/g, "＿＿"), kind: d.kind || (d.opts ? "choice" : "fill"), opts: d.opts || null, a: d.a ?? null, exp: plain(d.x), attempts: d.attempts || [], done: !!d.result, result: d.result || null, updatedAt: serverTimestamp() };
-  recs[qid] = data; if (location.hash === "#map") $("mapBox").innerHTML = CORE.map(recs);
+  const old = recs[qid], text = d.kind === "text"; let att = d.attempts || [];
+  if (old && old.done && !text) return; // 選擇題、填空題保留第一次的結果
+  if (old && text) { // 文字題可以修改：每一版都留著，最新的放最後
+    const a = old.attempts || [], same = JSON.stringify(a[a.length - 1]?.v) === JSON.stringify(att[att.length - 1]?.v);
+    if (same && att.length <= a.length) return;
+    if (att.length <= a.length) att = [...a, att[att.length - 1]];
+  }
+  const data = { studentUid: uid, seat: me.seat, name: me.name, qid, tab, st: d.st ?? 0, stt: d.stt || "", ord: d.ord ?? 0, stem: String(d.stem || "").replace(/\{\d\}/g, "＿＿"), kind: d.kind || (d.opts ? "choice" : "fill"), opts: d.opts || null, a: d.a ?? null, exp: plain(d.x), attempts: att, done: !!d.result, result: d.result || null, updatedAt: serverTimestamp() };
+  recs[qid] = data; try { localStorage.setItem("echem:recs", JSON.stringify(recs)); } catch { }
+  if (location.hash === "#map") $("mapBox").innerHTML = CORE.map(recs);
   save(qid, data);
 }
 // 存檔失敗就留著，每 10 秒或網路恢復時再送一次
 const unsent = new Map();
 async function save(qid, data) {
+  unsent.set(qid, data); const late = setTimeout(notice, 4000);
   try { await setDoc(doc(db, "classrooms", me.code, "answers", uid + "_" + qid), data); if (unsent.get(qid) === data) unsent.delete(qid); }
-  catch (err) { console.error(err); unsent.set(qid, data); }
-  $("unsent").classList.toggle("hide", !unsent.size);
+  catch (err) {
+    console.error(err);
+    // 如果資料庫規則不准改舊紀錄，就另存成新的一筆，讀取時會用版本最多的那筆
+    const alt = data.kind === "text" && data.attempts.length > 1 && err?.code === "permission-denied";
+    const ok = alt && await setDoc(doc(db, "classrooms", me.code, "answers", uid + "_" + qid + "_r" + data.attempts.length), data).then(() => true, () => false);
+    if (ok) { if (unsent.get(qid) === data) unsent.delete(qid); } 
+  }
+  clearTimeout(late); notice();
 }
+function notice() { $("unsent").classList.toggle("hide", !unsent.size); }
 const resend = () => { if (me) unsent.forEach((data, qid) => save(qid, data)); };
 setInterval(resend, 10000); addEventListener("online", resend);
 

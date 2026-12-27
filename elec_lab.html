@@ -11,7 +11,8 @@
    PICTURE: 每站一個可操作的儀器圖（電場中的點、搬電荷、電池與電表、充放電切換）
    COLOUR and TYPE: 白底深墨；正電荷紅、負電荷藍、銅橘、鋅灰藍；Noto Sans TC
    LAYOUT: 上方站別切換；每站左儀器、右數據表；下方提問卡 */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#191c1f,#eef0f2);--mute:light-dark(#5b6168,#a7aeb5);--line:light-dark(#dfe2e5,#343a40);--cu:light-dark(#b45a2a,#e58b55);--cuS:light-dark(#fbeee6,#3a2619);--zn:light-dark(#3f6a86,#86b6d4);--znS:light-dark(#e8f0f5,#1b2b36);--pos:light-dark(#d62839,#ff6b6b);--neg:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#2e6b3f,#7fd197);--okS:light-dark(#e6f3ea,#17301f)}
+:root{color-scheme:light;--bg:#fbfaf8;--card:#fff;--ink:#191c1f;--mute:#5b6168;--line:#dfe2e5;--cu:#b45a2a;--cuS:#fbeee6;--zn:#3f6a86;--znS:#e8f0f5;--pos:#d62839;--neg:#1d4ed8;--ok:#2e6b3f;--okS:#e6f3ea}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#191c1f,#eef0f2);--mute:light-dark(#5b6168,#a7aeb5);--line:light-dark(#dfe2e5,#343a40);--cu:light-dark(#b45a2a,#e58b55);--cuS:light-dark(#fbeee6,#3a2619);--zn:light-dark(#3f6a86,#86b6d4);--znS:light-dark(#e8f0f5,#1b2b36);--pos:light-dark(#d62839,#ff6b6b);--neg:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#2e6b3f,#7fd197);--okS:light-dark(#e6f3ea,#17301f)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
@@ -48,7 +49,7 @@ details{margin-top:10px;border:1px dashed var(--line);border-radius:10px;padding
 .fillq{line-height:2.4}.blank{font:16px "Noto Sans TC",sans-serif;padding:4px 8px;border-radius:8px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);margin:0 4px;min-height:40px}
 .chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.chip.on small{color:var(--bg)}
 @media(min-width:821px){.stick{position:sticky;top:8px;align-self:start}}
-@media(max-width:820px){.figbox{position:sticky;top:0;z-index:5;padding:8px 10px}.figbox h2,.figbox .note{display:none}.figbox .fig{max-height:44vh}}
+@media(max-width:820px){.figbox{position:sticky;top:0;z-index:5;padding:8px 10px}.figbox h2,.figbox .note{display:none}.figbox .fig{max-height:34vh}}
 select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);width:100%;margin-top:4px}
 :focus-visible{outline:3px solid var(--zn);outline-offset:2px}
 </style>
@@ -101,7 +102,7 @@ function fill(el,sp,onDone){
  const ok=(b,v)=>{if(b.num!=null){const x=parseFloat(String(v).replace("−","-").replace("＋","+"));return !isNaN(x)&&Math.abs(x-b.num)<=(b.tol??0.02);}const n=norm(v);return n.length>0&&b.k.some(k=>n.includes(norm(k)));};
  el.querySelector("[data-send]").onclick=()=>{
   if(done)return;const ins=[...el.querySelectorAll(".blank")];const vals=ins.map(i=>i.value);
-  if(vals.some(v=>!String(v).trim())){el.querySelector(".f").innerHTML=`<div class="fb hint"><p>每一格都要填。</p></div>`;return;}
+  if(vals.some(v=>!String(v).trim())){el.querySelector(".f").innerHTML=`<div class="fb hint"><p>每一格都要填。</p></div>`;el.querySelector(".f").scrollIntoView({block:"nearest"});return;}
   const res=ins.map((inp,i)=>ok(sp.b[+inp.dataset.b],vals[i]));const all=res.every(Boolean);
   att.push({v:vals,ok:all,at:Date.now()});
   ins.forEach((inp,i)=>{inp.style.borderColor=res[i]?"var(--ok)":"var(--red,#c0262d)";});
@@ -140,6 +141,10 @@ function meterSvg(s,bk,rd,txt){if(!s)return;const W=s.clientWidth||420,H=s.clien
  <path d="M ${lx} ${y0-24} V ${ym} H ${mid-44}" fill="none" stroke="#222" stroke-width="3"/><path d="M ${mid+44} ${ym} H ${rx} V ${y0-24}" fill="none" stroke="var(--pos)" stroke-width="3"/>
  <rect x="${mid-44}" y="${ym-18}" width="88" height="36" rx="7" fill="#1f2937"/><text x="${mid}" y="${ym+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#a7f3d0" font-family="ui-monospace,monospace">${txt||"— V"}</text>
  <text x="${(lx+mid-44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">黑（零點）</text><text x="${(rx+mid+44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pos)">紅</text>`;}
+// 不評分的文字題：送出後可以修改，重新整理後會帶回上次寫的內容
+function textStep(ta,btn,msg,title,okT,nx,onSave){const meta=mkmeta(title);let sent=false;const old=saved(meta.id);const go=()=>{$(btn).textContent="儲存修改";if(!sent){sent=true;nx();}};
+ $(btn).onclick=()=>{const v=$(ta).value.trim();if(!v){$(msg).textContent="先寫一點想法。";return;}onSave&&onSave(v);report(meta,title,{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$(msg).textContent=sent?"已更新。":okT;go();};
+ if(old){$(ta).value=old.a[0].v[0];$(msg).textContent="這是你上次寫的，可以修改。";onSave&&onSave(old.a[0].v[0]);go();}}
 const close=(sum,next)=>({html:`<div class="def sum" style="border-color:var(--cu)"><b>本站小結</b><p>${sum}</p>${next?`<p><b>下一站：</b>${next}</p>`:""}</div>`});
 
 
@@ -299,8 +304,8 @@ ST.push({t:"① 把電池逼回去",render(m){
    <div id="mq">${[["A","在放電反應中（式 3），石墨作為氧化劑"],["B","將石墨換成鑽石材料的三維結構，應可儲存更多鋰離子，讓電池更有效率"],["C","式 3 的反應由左到右為放熱反應"],["D","放電時，鋰離子與電子由石墨層中釋放出來"],["E","鋰離子電池破裂後有起火爆炸的危險，因為鋰離子活性很高，遇水會燃燒"]].map(([k,t])=>`<label style="display:flex;gap:8px;align-items:flex-start;margin:6px 0;font-size:16px"><input type="checkbox" value="${k}" style="width:20px;height:20px;margin-top:3px">(${k}) ${t}</label>`).join("")}</div>
    <div style="display:flex;gap:8px;align-items:center"><button class="btn" id="mqGo">送出</button><span class="note" id="mqFb"></span></div><div id="mqX"></div>`,wait:1,
    after:(d,nx)=>{const fb=document.querySelector(".figbox");if(fb)fb.style.display="none";const grid=fb&&fb.parentElement;if(grid)grid.style.gridTemplateColumns="minmax(0,1fr)";
-    let tries=0;$("mqGo").onclick=()=>{const v=[...$("mq").querySelectorAll("input:checked")].map(i=>i.value).sort().join("");if(!v){$("mqFb").textContent="請先勾選。";return;}tries++;const ok=v==="CD";
-     report(mkmeta("小試身手：109學測自然60"),"小試身手：109學測自然60",{kind:"multi"},[{v:[v],ok,at:Date.now()}],ok&&tries===1?"first":"later");
+    let tries=0;const mAtt=[],mMeta=mkmeta("小試身手：109學測自然60");$("mqGo").onclick=()=>{const v=[...$("mq").querySelectorAll("input:checked")].map(i=>i.value).sort().join("");if(!v){$("mqFb").textContent="請先勾選。";return;}tries++;const ok=v==="CD";
+     mAtt.push({v:[v],ok,at:Date.now()});report(mMeta,"小試身手：109學測自然60",{kind:"multi"},mAtt,ok?(tries===1?"first":"second"):tries<2?null:"revealed");
      if(!ok&&tries<2){$("mqFb").textContent="還不對，再想一次。";return;}
      $("mqGo").disabled=true;$("mqFb").textContent=ok?"答對了！答案是 (C)(D)。":"答案是 (C)(D)。";if(fb){fb.style.display="";grid.style.gridTemplateColumns="";}
      $("mqX").innerHTML=def("詳解",ul(["(A) 錯：放電時石墨端（LiC₆）失去電子、被氧化，是<b>還原劑</b>；氧化劑是得到電子的 CoO₂。","(B) 錯：鋰離子要嵌進石墨的<b>層與層之間</b>；鑽石是立體網狀結構，沒有層間空間，而且不導電，不能當電極。","(C) 對：放電會自己發生、放出能量，反應物能量高於產物（本站的反應能量圖）。","(D) 對：由式 1，放電時 LiC₆ → C₆ ＋ Li⁺ ＋ e⁻，鋰離子和電子從石墨層中釋出。","(E) 錯：Li⁺ 已經失去電子，並不活潑；會遇水劇烈反應的是元素態的鋰（Li 金屬），電池破裂的危險還來自可燃的有機電解液。"])+`<p class="note">示意圖已恢復。</p>`);nx();};}},
@@ -737,7 +742,7 @@ ST.push({t:"⑦ 從食鹽到漂白水",render(m){
    h:"漂白水的有效成分叫「次氯酸鈉」。",
    x:ul(["Cl₂ ＋ 2NaOH → NaCl ＋ NaClO ＋ H₂O，NaClO（次氯酸鈉）就是漂白水的有效成分。","想要純的 NaOH 和 Cl₂，工廠就用膜隔開；想直接做漂白水，就讓它們混合。","有些家用或游泳池的「電解製氯機」，就是電解食鹽水直接產生消毒液。"])},
   {html:`<h3 style="margin-top:14px">換你提問（不評分）</h3><p>從手機充電、鍍金湯匙到漂白水，你還想用「電解」解決或解釋什麼生活中的問題？</p><textarea id="ask6e" rows="3" style="width:100%;font:16px 'Noto Sans TC',sans-serif;border-radius:10px;border:1.5px solid var(--line);padding:8px;background:var(--card);color:var(--ink)"></textarea><div style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="sv6">送出我的問題</button><span class="note" id="ok6"></span></div>`,wait:1,
-   after:(d,nx)=>{$("sv6").onclick=()=>{const v=$("ask6e").value.trim();if(!v){$("ok6").textContent="先寫一個問題。";return;}report(mkmeta("學生提問：電解還能解決什麼"),"學生提問：電解還能解決什麼",{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$("ok6").textContent="已送出，老師會挑幾個問題在課堂上討論。";$("sv6").disabled=true;nx();};}},
+   after:(d,nx)=>textStep("ask6e","sv6","ok6","學生提問：電解還能解決什麼","已送出，老師會挑幾個問題在課堂上討論。",nx)},
   close("電解就是用外加電能逼反應發生：手機充電、鍍金湯匙、精煉金屬、製造氯氣與漂白水，都是同一個原理。判斷產物時，先用電位表看能量，再考慮電極材料、濃度與過電壓。",null)
  ]);
 }});

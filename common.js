@@ -24,7 +24,7 @@ export function order(q, seed) {
 // 作答狀態：rec = {attempts:[{c,ok}], done, result:'first'|'second'|'revealed'}
 export function statusOf(rec) {
   if (!rec || !rec.attempts?.length) return "none";
-  if (rec.result === "later") return rec.attempts.at(-1).ok === false ? "revealed" : "second"; // 預測題、表格題沒有一次答對
+  if (rec.result === "later") return rec.attempts[rec.attempts.length - 1].ok === false ? "revealed" : "second"; // 預測題、表格題沒有一次答對
   if (rec.result) return rec.result;
   return "trying";
 }
@@ -79,7 +79,7 @@ export function openPortfolio(info, recs, list) {
   }).join("");
   const w = window.open("", "_blank");
   if (!w) { alert("瀏覽器擋住了新視窗，請允許彈出視窗後再按一次。"); return; }
-  w.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><title>學習歷程_${esc(info.className)}_${esc(info.seat)}_${esc(info.name)}</title>
+  w.document.write(`<!DOCTYPE html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>學習歷程_${esc(info.className)}_${esc(info.seat)}_${esc(info.name)}</title>
   <style>body{font:15px/1.6 "Noto Sans TC",system-ui,sans-serif;max-width:800px;margin:24px auto;padding:0 16px;color:#191c1f}h1{font-size:22px}h3{font-size:16px;margin:16px 0 4px}.m{color:#5b6168;margin:0}section{border-bottom:1px solid #ddd;padding-bottom:8px;break-inside:avoid}button{font-size:16px;padding:8px 16px}@media print{button{display:none}}</style></head><body>
   <button onclick="print()">下載 PDF（列印 → 另存為 PDF）</button>
   <h1>電化學學習歷程</h1><p>${esc(info.school)}｜${esc(info.year)} 學年度｜${esc(info.className)}｜座號 ${esc(info.seat)}｜${esc(info.name)}</p><p class="m">匯出時間：${new Date().toLocaleString("zh-TW")}</p><h2>我的思考地圖</h2>${CORE.map(recs, true)}<h2 style="break-before:page">逐題作答紀錄</h2>${rows}</body></html>`);

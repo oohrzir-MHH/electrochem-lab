@@ -11,7 +11,8 @@
    PICTURE: 每站一個可操作的儀器圖（電場中的點、搬電荷、電池與電表、充放電切換）
    COLOUR and TYPE: 白底深墨；正電荷紅、負電荷藍、銅橘、鋅灰藍；Noto Sans TC
    LAYOUT: 上方站別切換；每站左儀器、右數據表；下方提問卡 */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#191c1f,#eef0f2);--mute:light-dark(#5b6168,#a7aeb5);--line:light-dark(#dfe2e5,#343a40);--cu:light-dark(#b45a2a,#e58b55);--cuS:light-dark(#fbeee6,#3a2619);--zn:light-dark(#3f6a86,#86b6d4);--znS:light-dark(#e8f0f5,#1b2b36);--pos:light-dark(#d62839,#ff6b6b);--neg:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#2e6b3f,#7fd197);--okS:light-dark(#e6f3ea,#17301f)}
+:root{color-scheme:light;--bg:#fbfaf8;--card:#fff;--ink:#191c1f;--mute:#5b6168;--line:#dfe2e5;--cu:#b45a2a;--cuS:#fbeee6;--zn:#3f6a86;--znS:#e8f0f5;--pos:#d62839;--neg:#1d4ed8;--ok:#2e6b3f;--okS:#e6f3ea}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#191c1f,#eef0f2);--mute:light-dark(#5b6168,#a7aeb5);--line:light-dark(#dfe2e5,#343a40);--cu:light-dark(#b45a2a,#e58b55);--cuS:light-dark(#fbeee6,#3a2619);--zn:light-dark(#3f6a86,#86b6d4);--znS:light-dark(#e8f0f5,#1b2b36);--pos:light-dark(#d62839,#ff6b6b);--neg:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#2e6b3f,#7fd197);--okS:light-dark(#e6f3ea,#17301f)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
@@ -63,7 +64,7 @@ select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:4px 8px;borde
 <script>
 {
 const ULX=a=>`<ul style="margin:4px 0;padding-left:20px">${a.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`;
-const fx=x=>{x=String(x??"");if(x.includes("<li")||x.includes("<ul"))return x;const p=x.split(/(?<=[。！？])/).map(t=>t.trim()).filter(Boolean);return p.length>=3?ULX(p):x;};
+const fx=x=>{x=String(x??"");if(x.includes("<li")||x.includes("<ul"))return x;const p=(x.match(/[^。！？]*[。！？]|[^。！？]+$/g)||[]).map(t=>t.trim()).filter(Boolean);return p.length>=3?ULX(p):x;};
 const $=id=>document.getElementById(id);
 const f2=(v,d=2)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -102,7 +103,7 @@ function fill(el,sp,onDone){
  const ok=(b,v)=>{if(b.num!=null){const x=parseFloat(String(v).replace("−","-").replace("＋","+"));return !isNaN(x)&&Math.abs(x-b.num)<=(b.tol??0.02);}const n=norm(v);return n.length>0&&b.k.some(k=>n.includes(norm(k)));};
  el.querySelector("[data-send]").onclick=()=>{
   if(done)return;const ins=[...el.querySelectorAll(".blank")];const vals=ins.map(i=>i.value);
-  if(vals.some(v=>!String(v).trim())){el.querySelector(".f").innerHTML=`<div class="fb hint"><p>每一格都要填。</p></div>`;return;}
+  if(vals.some(v=>!String(v).trim())){el.querySelector(".f").innerHTML=`<div class="fb hint"><p>每一格都要填。</p></div>`;el.querySelector(".f").scrollIntoView({block:"nearest"});return;}
   const res=ins.map((inp,i)=>ok(sp.b[+inp.dataset.b],vals[i]));const all=res.every(Boolean);
   att.push({v:vals,ok:all,at:Date.now()});
   ins.forEach((inp,i)=>{inp.style.borderColor=res[i]?"var(--ok)":"var(--red,#c0262d)";});
@@ -141,6 +142,10 @@ function meterSvg(s,bk,rd,txt){if(!s)return;const W=s.clientWidth||420,H=s.clien
  <rect x="${mid-44}" y="${ym-18}" width="88" height="36" rx="7" fill="#1f2937"/><text x="${mid}" y="${ym+6}" text-anchor="middle" font-size="16" font-weight="900" fill="#a7f3d0" font-family="ui-monospace,monospace">${txt||"— V"}</text>
  <text x="${(lx+mid-44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--ink)">黑（零點）</text><text x="${(rx+mid+44)/2}" y="${ym-8}" text-anchor="middle" font-size="12" font-weight="700" fill="var(--pos)">紅</text>`;}
 const ul=ULX;
+// 不評分的文字題：送出後可以修改，重新整理後會帶回上次寫的內容
+function textStep(ta,btn,msg,title,okT,nx,onSave){const meta=mkmeta(title);let sent=false;const old=saved(meta.id);const go=()=>{$(btn).textContent="儲存修改";if(!sent){sent=true;nx();}};
+ $(btn).onclick=()=>{const v=$(ta).value.trim();if(!v){$(msg).textContent="先寫一點想法。";return;}onSave&&onSave(v);report(meta,title,{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$(msg).textContent=sent?"已更新。":okT;go();};
+ if(old){$(ta).value=old.a[0].v[0];$(msg).textContent="這是你上次寫的，可以修改。";onSave&&onSave(old.a[0].v[0]);go();}}
 const close=(sum,next)=>({html:`<div class="def sum" style="border-color:var(--cu)"><b>本站小結</b><div>${fx(sum)}</div>${next?`<p><b>下一站：</b>${next}</p>`:""}</div>`});
 
 const ST=[];
@@ -159,8 +164,9 @@ ST.push({t:"① 兩種順序",render(m){
   $("cmp1").innerHTML=h;};
  $("cmp1").onclick=e=>{const b=e.target.closest("[data-s]");if(!b||ok)return;const s=b.dataset.s;pick.has(s)?pick.delete(s):pick.add(s);draw();};
  $("clr1").onclick=()=>{if(ok)return;pick.clear();$("fb1").innerHTML="";draw();};
+ const DONE1=all=>`<div class="fb ${all?"ok":"bad"}"><b>${all?"全部找到了！":"參考答案已標示（橘色）。"}</b><p>前後順序對調：<b>Na 和 Ca</b>（國中 Na 在前，電位卻是 Ca 比較負）、<b>Hg 和 Ag</b>。只出現在一張表：<b>Li</b>（高中才有，而且排第一）、<b>C</b>（國中的表才有；碳不是金屬，不在這張金屬電位表上）。</p></div>`;
  $("done1").onclick=()=>{if(ok)return;tries++;const hits=[...pick].filter(s=>DIFF.has(s)),extra=[...pick].filter(s=>!DIFF.has(s)),miss=DIFF.size-hits.length;
-  if((miss===0&&extra.length===0)||tries>=3){ok=true;draw();$("fb1").innerHTML=`<div class="fb ${miss===0&&extra.length===0?"ok":"bad"}"><b>${miss===0&&extra.length===0?"全部找到了！":"參考答案已標示（橘色）。"}</b><p>前後順序對調：<b>Na 和 Ca</b>（國中 Na 在前，電位卻是 Ca 比較負）、<b>Hg 和 Ag</b>。只出現在一張表：<b>Li</b>（高中才有，而且排第一）、<b>C</b>（國中的表才有；碳不是金屬，不在這張金屬電位表上）。</p></div>`;go();return;}
+  if((miss===0&&extra.length===0)||tries>=3){ok=true;draw();$("fb1").innerHTML=DONE1(miss===0&&extra.length===0);go();return;}
   let t=`<div class="fb hint"><b>還沒完成。</b><p>`;
   if(miss>0)t+=`需要找的元素還差 ${miss} 個。`;
   if(extra.length)t+=`多選了：${extra.map(s=>s+" "+NM[s]).join("、")}。它和相鄰元素的前後順序其實沒有對調${extra.includes("K")?"（K 在高中表往後一格，是因為前面多了 Li）":""}。`;
@@ -177,9 +183,10 @@ ST.push({t:"① 兩種順序",render(m){
    x:"活性看反應的快慢（速率）；電位看每 1 C 電荷伴隨的能量，不是整個反應的總能量（總能量會隨反應量改變，每單位電荷的能量不會）。能量大的反應，不一定反應得快。"},
   CORE.step3b(),
   {html:`<h3 style="margin-top:14px">先寫下你的想法（不評分）</h3><p>國中已經有活性順序了，高中為什麼還要用電位來排？兩種排法各有什麼用處？先寫下你現在的想法，最後一站會回來看。</p><textarea id="pred" rows="3" style="width:100%;font:16px 'Noto Sans TC',sans-serif;border-radius:10px;border:1.5px solid var(--line);padding:8px;background:var(--card);color:var(--ink)"></textarea><div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="savePred">記下我的想法</button><span class="note" id="predOk"></span></div>`,wait:1,
-   after:(d,nx)=>{$("savePred").onclick=()=>{const v=$("pred").value.trim();if(!v){$("predOk").textContent="先寫一點想法。";return;}try{localStorage.setItem("lab_pred",v);}catch(e){}window.LAB_PRED=v;report(mkmeta("預測：為什麼高中要用電位"),"預測：為什麼高中要用電位",{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$("predOk").textContent="已記下。";$("savePred").disabled=true;nx();};}},
+   after:(d,nx)=>textStep("pred","savePred","predOk","預測：為什麼高中要用電位","已記下。可以再修改。",nx,v=>{try{localStorage.setItem("lab_pred",v);}catch(e){}window.LAB_PRED=v;})},
   close("兩種順序都沒錯：活性比的是反應的快慢，電位比的是每單位電荷伴隨的能量。","電位是可以用電表量的數字。先量量看幾組電池，看看這些數字有什麼性質。")
  ]);
+ if(CORE.has(3,"pre")&&!ok){DIFF.forEach(x=>pick.add(x));ok=true;draw();$("fb1").innerHTML=DONE1(true);go();} // 重新整理後不用再對一次
  draw();
 }});
 
@@ -199,7 +206,7 @@ ST.push({t:"② 量兩組，推第三組",render(m){
  const live=()=>meterSvg($("live2"),a,b,b?f2(+(E[b]-E[a]).toFixed(2))+" V":"— V");
  $("p2").onclick=e=>{const c=e.target.closest("[data-s]");if(!c)return;const s=c.dataset.s;
   if(a===null||b!==null){a=s;b=null;$("n2").textContent=`黑接頭接 ${s}，再點另一種金屬接紅接頭。`;}
-  else if(s!==a){const k=key(a,s);if(k==="Ag–Zn"&&!predicted){$("n2").textContent="Zn 和 Ag 這一組先別量：請先回答預測題。";a=null;}
+  else if(s!==a){const k=key(a,s);if(k==="Ag–Zn"&&!predicted){$("n2").textContent="Zn 和 Ag 這一組先別量：請先回答預測題。";a=null;CORE.forget(2);}
    else{b=s;const v=+(E[b]-E[a]).toFixed(2);got[k+a]={b:a,r:b,v};$("n2").textContent=`黑接 ${a}、紅接 ${b}。`;tab();check();}}
   $("p2").querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x.dataset.s===a||x.dataset.s===b));live();};
  const has=k=>Object.keys(got).some(g=>g.startsWith(k));
@@ -326,7 +333,7 @@ ST.push({t:"⑤ 回到最初的問題",render(m){
    h:"電池的電壓 ＝ 兩個電極的電位差。鋰在電位表上排在哪裡？",
    x:"鋰的電位非常負（−3.04 V），和正極材料的電位差大，所以電壓高。要注意：手機用的是鋰離子電池，負極是嵌入鋰的石墨，不是鋰金屬片；電池裡移動的是鋰離子。"},
   {html:`<h3 style="margin-top:14px">換你提問（不評分）</h3><p>你還想用電位表回答什麼問題？寫下一個你好奇、而且覺得電位表可能幫得上忙的問題。</p><textarea id="ask6" rows="3" style="width:100%;font:16px 'Noto Sans TC',sans-serif;border-radius:10px;border:1.5px solid var(--line);padding:8px;background:var(--card);color:var(--ink)"></textarea><div class="row" style="display:flex;gap:8px;margin-top:6px"><button class="btn" id="saveAsk">送出我的問題</button><span class="note" id="askOk"></span></div>`,wait:1,
-   after:(d,nx)=>{$("saveAsk").onclick=()=>{const v=$("ask6").value.trim();if(!v){$("askOk").textContent="先寫一個問題。";return;}report(mkmeta("學生提問：還想用電位表回答什麼"),"學生提問：還想用電位表回答什麼",{kind:"text"},[{v:[v],ok:true,at:Date.now()}],"first");$("askOk").textContent="已送出，老師會挑幾個問題在課堂上討論。";$("saveAsk").disabled=true;nx();};}},
+   after:(d,nx)=>textStep("ask6","saveAsk","askOk","學生提問：還想用電位表回答什麼","已送出，老師會挑幾個問題在課堂上討論。",nx)},
   close("兩種順序各有用處：活性看反應快慢，電位看每單位電荷的能量。電位能量化、能相加減，所以能算出電池電壓，也能解釋鋰電池電壓為什麼高。",null)
  ]);
 }});

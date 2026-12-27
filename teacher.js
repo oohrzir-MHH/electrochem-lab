@@ -58,7 +58,9 @@ function bySeat() {
   Object.values(answers).forEach(a => {
     const k = a.seat; const row = (map[k] ||= { seat: a.seat, name: a.name, uids: [], recs: {} });
     const old = row.recs[a.qid];
-    if (!old || (a.attempts?.length || 0) > (old.attempts?.length || 0)) row.recs[a.qid] = a;
+    const n = x => x.attempts?.length || 0, when = x => x.updatedAt?.toMillis?.() ?? Infinity;
+    // 選擇題取作答較完整的那筆；文字題取最新的那筆
+    if (!old || (a.kind === "text" && when(a) !== when(old) ? when(a) > when(old) : n(a) > n(old))) row.recs[a.qid] = a;
   });
   return Object.values(map).sort((a, b) => a.seat - b.seat);
 }
@@ -70,9 +72,10 @@ function draw() {
   // 核心提問：先想／現在 並列。重畫時保留老師已經點開的題目
   const opened = new Set([...$("coreLive").querySelectorAll("details[open]")].map(d => d.dataset.n));
   $("coreLive").innerHTML = CORE.N.map(d => {
-    const val = (r, k) => d[k] ? (r.recs[CORE.qid(d, k)]?.attempts?.[0]?.v || []).join("\n") : "";
+    const val = (r, k) => d[k] ? (CORE.last(r.recs[CORE.qid(d, k)]) || []).join("\n") : "";
+    const old = (r, k) => { const a = d[k] && r.recs[CORE.qid(d, k)]?.attempts; return a?.length > 1 ? `<p class="note" style="margin:4px 0 0">改過 ${a.length - 1} 次。第一版：${esc(a[0].v.join("／"))}</p>` : ""; };
     const L = rows.map(r => ({ r, a: val(r, "pre"), b: val(r, "post") })).filter(x => x.a || x.b);
-    return `<details class="adv" data-n="${d.n}" ${opened.has(String(d.n)) ? "open" : ""}><summary>${d.n}　${esc(d.q)}</summary>${L.length ? `<div class="scroll"><table><tr><th>座號</th><th>先想</th><th>現在</th></tr>${L.map(x => `<tr><td>${esc(x.r.seat)} ${esc(x.r.name)}</td><td style="white-space:pre-wrap">${esc(x.a)}</td><td style="white-space:pre-wrap">${esc(x.b)}</td></tr>`).join("")}</table></div>` : `<p class="note">還沒有人送出。</p>`}<p class="note"><b>重點結論：</b>${d.c}</p></details>`;
+    return `<details class="adv" data-n="${d.n}" ${opened.has(String(d.n)) ? "open" : ""}><summary>${d.n}　${esc(d.q)}</summary>${L.length ? `<div class="scroll"><table><tr><th>座號</th><th>先想</th><th>現在</th></tr>${L.map(x => `<tr><td>${esc(x.r.seat)} ${esc(x.r.name)}</td><td style="white-space:pre-wrap">${esc(x.a)}${old(x.r, "pre")}</td><td style="white-space:pre-wrap">${esc(x.b)}${old(x.r, "post")}</td></tr>`).join("")}</table></div>` : `<p class="note">還沒有人送出。</p>`}<p class="note"><b>重點結論：</b>${d.c}</p></details>`;
   }).join("");
   // 每題統計
   $("stats").innerHTML = QL.map((q, n) => {
@@ -88,7 +91,7 @@ function draw() {
       <p class="note">第 1 次答對 ${c.first}｜提示後答對 ${c.second}｜公布答案 ${c.revealed}｜作答中 ${c.trying}｜未作答 ${rows.length - rs.length}（共 ${rows.length} 人）</p>
       ${wrongs.length ? `<p class="note">常見錯誤選項：${wrongs.map(([v, i]) => `「${esc(q.opts[i])}」${v} 次`).join("、")}</p>` : ""}
       ${Object.keys(wrongText).length ? `<p class="note">學生寫錯的內容：${Object.entries(wrongText).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([t, v]) => `「${esc(t)}」${v} 次`).join("、")}</p>` : ""}
-      ${q.kind === "text" ? `<details><summary>看全班寫的內容</summary><ul>${rs.map(r => `<li>${esc(r.seat + " 號 " + r.name)}：${esc(attText(q, r.attempts?.[0] || {}))}</li>`).join("")}</ul></details>` : ""}</div>`;
+      ${q.kind === "text" ? `<details><summary>看全班寫的內容</summary><ul>${rs.map(r => `<li>${esc(r.seat + " 號 " + r.name)}：${esc(attText(q, (r.attempts || []).slice(-1)[0] || {}))}</li>`).join("")}</ul></details>` : ""}</div>`;
   }).join("");
   // 學生 × 題目
   const mark = r => { const s = statusOf(r); return { first: ["1", "var(--okS)"], second: ["2", "var(--cuS)"], revealed: ["✕", "var(--znS)"], trying: ["…", ""], none: ["", ""] }[s]; };

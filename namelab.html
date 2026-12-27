@@ -11,7 +11,8 @@
    PICTURE: 每站一個可操作的儀器圖（電場中的點、搬電荷、電池與電表、充放電切換）
    COLOUR and TYPE: 白底深墨；正電荷紅、負電荷藍、銅橘、鋅灰藍；Noto Sans TC
    LAYOUT: 上方站別切換；每站左儀器、右數據表；下方提問卡 */
-:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#191c1f,#eef0f2);--mute:light-dark(#5b6168,#a7aeb5);--line:light-dark(#dfe2e5,#343a40);--cu:light-dark(#b45a2a,#e58b55);--cuS:light-dark(#fbeee6,#3a2619);--zn:light-dark(#3f6a86,#86b6d4);--znS:light-dark(#e8f0f5,#1b2b36);--pos:light-dark(#d62839,#ff6b6b);--neg:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#2e6b3f,#7fd197);--okS:light-dark(#e6f3ea,#17301f)}
+:root{color-scheme:light;--bg:#fbfaf8;--card:#fff;--ink:#191c1f;--mute:#5b6168;--line:#dfe2e5;--cu:#b45a2a;--cuS:#fbeee6;--zn:#3f6a86;--znS:#e8f0f5;--pos:#d62839;--neg:#1d4ed8;--ok:#2e6b3f;--okS:#e6f3ea}
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;--bg:light-dark(#fbfaf8,#15181b);--card:light-dark(#fff,#1f2327);--ink:light-dark(#191c1f,#eef0f2);--mute:light-dark(#5b6168,#a7aeb5);--line:light-dark(#dfe2e5,#343a40);--cu:light-dark(#b45a2a,#e58b55);--cuS:light-dark(#fbeee6,#3a2619);--zn:light-dark(#3f6a86,#86b6d4);--znS:light-dark(#e8f0f5,#1b2b36);--pos:light-dark(#d62839,#ff6b6b);--neg:light-dark(#1d4ed8,#7aa2ff);--ok:light-dark(#2e6b3f,#7fd197);--okS:light-dark(#e6f3ea,#17301f)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans TC",system-ui,sans-serif;overflow-x:clip}
@@ -62,7 +63,7 @@ select{min-height:44px;font:16px "Noto Sans TC",sans-serif;padding:4px 8px;borde
 <script>
 {
 const ULX=a=>`<ul style="margin:4px 0;padding-left:20px">${a.map(x=>`<li style="margin:3px 0">${x}</li>`).join("")}</ul>`;
-const fx=x=>{x=String(x??"");if(x.includes("<li")||x.includes("<ul"))return x;const p=x.split(/(?<=[。！？])/).map(t=>t.trim()).filter(Boolean);return p.length>=3?ULX(p):x;};
+const fx=x=>{x=String(x??"");if(x.includes("<li")||x.includes("<ul"))return x;const p=(x.match(/[^。！？]*[。！？]|[^。！？]+$/g)||[]).map(t=>t.trim()).filter(Boolean);return p.length>=3?ULX(p):x;};
 const $=id=>document.getElementById(id);
 const f2=(v,d=2)=>(v>0?"+":v<0?"−":"")+Math.abs(v).toFixed(d);
 
@@ -103,7 +104,7 @@ function fieldSvg(svg,opt){
  for(let k=0;k<4;k++)s+=`<line x1="${x1}" y1="${H*.3+k*H*.17}" x2="${x0}" y2="${H*.3+k*H*.17}" stroke="var(--line)" stroke-width="1.5" marker-end="url(#ar)"/>`;
  s=`<defs><marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10z" fill="var(--mute)"/></marker></defs>`+s+`<text x="${(x0+x1)/2}" y="${H*.24}" text-anchor="middle" font-size="12" fill="var(--mute)">電場方向（由帶正電的板指向帶負電的板）</text>`;
  PT.forEach((p,i)=>{const sel=opt.sel===i,isZ=opt.zero===i;
-  s+=`<g data-p="${i}" style="cursor:pointer"><circle cx="${X(i)}" cy="${y}" r="${sel?17:12}" fill="${sel?"var(--ink)":"var(--card)"}" stroke="var(--ink)" stroke-width="2"/><text x="${X(i)}" y="${y+34}" text-anchor="middle" font-size="14" font-weight="700" fill="var(--ink)">${p}</text>`+
+  s+=`<g data-p="${i}" style="cursor:pointer"><circle cx="${X(i)}" cy="${y}" r="${sel?17:12}" fill="${sel?"var(--ink)":"var(--card)"}" stroke="var(--ink)" stroke-width="2"/><text x="${X(i)}" y="${y+34}" text-anchor="middle" font-size="${W<400?11.5:14}" font-weight="700" fill="var(--ink)">${p}</text>`+
   (opt.showV?`<text x="${X(i)}" y="${y-26}" text-anchor="middle" font-size="13" fill="var(--zn)">${f2(VT[i]-VT[opt.zero??4],0)} V</text>`:"")+
   (isZ?`<text x="${X(i)}" y="${y+54}" text-anchor="middle" font-size="12" font-weight="900" fill="var(--cu)">◆ 零點</text>`:"")+`</g>`;});
  if(opt.charge!=null&&opt.sel!=null){const q=opt.charge;s+=`<g style="pointer-events:none"><circle cx="${X(opt.sel)}" cy="${y}" r="13" fill="${q>0?"var(--pos)":"var(--neg)"}"/><text x="${X(opt.sel)}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="900" fill="#fff">${q>0?"+":"−"}${Math.abs(q)}</text></g>`;}
@@ -281,19 +282,20 @@ ST.push({t:"③ 搬電荷做功",render(m){
  <div class="grid"><div class="card stick"><h2>把電荷從 d＝4（正板）搬到 d＝0（負板）</h2><p class="note">選電荷和路徑，按「搬過去」，記錄電力做的功 W。換電荷或換路徑時，電荷會回到 d＝4。</p>
  <div class="chips" id="c3">${[1,2,3].map(v=>`<button class="chip ${v===2?"on":""}" data-q="${v}">+${v} C</button>`).join("")}</div>
  <div class="chips" id="p3"><button class="chip on" data-w="0">直線路徑</button><button class="chip" data-w="1">繞遠路</button></div>
- <div class="fig"><svg id="f3" role="img" aria-label="電荷從 d＝4 移到 d＝0 的兩條路徑"></svg></div><button class="btn" id="go3" disabled>搬過去</button> <span class="note" id="g3n">先完成上面的複習題。</span></div>
+ <div class="fig"><svg id="f3" role="img" aria-label="電荷從 d＝4 移到 d＝0 的兩條路徑"></svg></div><button class="btn" id="go3">搬過去</button> <span class="note" id="g3n"></span></div>
  <div class="card"><h2>數據表</h2><div class="scroll"><table id="t3"></table></div><div style="margin-top:6px"><button class="btn alt" id="c3b">全部清除重填</button></div><div id="q3"></div></div></div>`;
  quiz($("r3"),{q:"電力對電荷做的功 W，大小會和電荷的大小、正負有關嗎？",
   o:["和大小、正負都有關","和大小、正負都無關","只和大小有關，和正負無關","只和正負有關，和大小無關"],a:0,
   h:"回到第 ① 站的第一張圖（U 對 d）：+1 C、+2 C、−1 C 的線，斜率一樣嗎？方向一樣嗎？功＝電位能減少的量。",
-  x:"有關。電位能 U ＝ qV 和 q 有關，功等於電位能減少的量，所以也和 q 的大小、正負有關。和第 ② 站的電位不同：電位只和位置有關。"},()=>{$("go3").disabled=false;$("g3n").textContent="";});
+  x:"有關。電位能 U ＝ qV 和 q 有關，功等於電位能減少的量，所以也和 q 的大小、正負有關。和第 ② 站的電位不同：電位只和位置有關。"});
  const draw=()=>fieldSvg($("f3"),{sel:moved?4:0,charge:q,zero:4,path:[0,4,path]});
  const tab=()=>$("t3").innerHTML=`<tr><th>電荷</th><th>路徑</th><th>電力做功 W</th><th>W ÷ q</th><th></th></tr>`+rows.map((r,i)=>`<tr><td>+${r.q} C</td><td>${r.p?"繞遠路":"直線"}</td><td>${r.W} J</td><td>${r.W/r.q} J/C</td><td><button class="chip" style="min-height:36px;min-width:36px;padding:2px 8px" data-del="${i}" aria-label="刪除這一列">✕</button></td></tr>`).join("");
  $("t3").onclick=e=>{const b=e.target.closest("[data-del]");if(!b)return;rows.splice(+b.dataset.del,1);tab();};
- $("c3b").onclick=()=>{rows=[];moved=false;tab();draw();};
+ $("c3b").onclick=()=>{rows=[];$("g3n").textContent="";moved=false;tab();draw();};
  $("c3").onclick=e=>{const b=e.target.closest("[data-q]");if(!b)return;q=+b.dataset.q;moved=false;$("c3").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));draw();};
  $("p3").onclick=e=>{const b=e.target.closest("[data-w]");if(!b)return;path=+b.dataset.w;moved=false;$("p3").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));draw();};
  $("go3").onclick=()=>{moved=true;draw();rows.push({q,p:path,W:q*(VT[0]-VT[4])});tab();
+  const n=rows.length,two=new Set(rows.map(r=>r.p)).size===2;$("g3n").textContent=n>=3&&two?"數據夠了，看數據表下面的題目。":`已記錄 ${n} 筆。`+(two?"":path?"也走走看直線路徑。":"也走走看繞遠路。")+(n<3?`至少要 3 筆，還差 ${3-n} 筆，可以換電荷。`:"");
   if(rows.length>=3&&new Set(rows.map(r=>r.p)).size===2&&!$("q3").innerHTML)quiz($("q3"),{q:"W 會隨電荷改變，也和路徑有關嗎？W ÷ q 呢？",
    o:["W 隨電荷變、和路徑無關；W÷q 固定","W 隨電荷變、也和路徑有關；W÷q 固定","W 和路徑有關；W÷q 隨電荷變","W 固定不變；W÷q 隨電荷變"],a:0,
    h:"比較同一個電荷走兩條路的 W，再看 W÷q 那一欄。",
@@ -311,7 +313,7 @@ ST.push({t:"③ 搬電荷做功",render(m){
 // o = {mode:"dis"|"chg", load:"card"|"source"|null, meter:null|"ok"|"rev", flow:"on"|"tiny"|"off", reading:"…"}
 function cellSvg(s,o){
  if(!s)return;const W=s.clientWidth||600,H=s.clientHeight||380,bw=Math.min(150,W*.27),y0=H*.5,bh=H*.36,xL=W*.07,xR=W-W*.07-bw;
- const zx=xL+bw/2,cx=xR+bw/2,yW=H*.33,yM=H*.12,mid=W/2;
+ const zx=xL+bw/2,cx=xR+bw/2,yW=Math.max(H*.33,106),yM=Math.max(H*.12,62),mid=W/2;
  let g=`<defs><marker id="ce" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--pos)"/></marker></defs>`;
  // 燒杯、溶液、鹽橋
  g+=`<rect x="${xL}" y="${y0}" width="${bw}" height="${bh}" rx="10" fill="var(--zn)" opacity=".15" stroke="var(--mute)"/><rect x="${xR}" y="${y0}" width="${bw}" height="${bh}" rx="10" fill="var(--cu)" opacity=".15" stroke="var(--mute)"/>
@@ -402,7 +404,7 @@ ST.push({t:"④ 正負極 vs 陰陽極",render(m){
  <div class="fig" style="min-height:400px"><svg id="f5" role="img" aria-label="鋅銅電池（含鹽橋）的放電或充電狀態"></svg></div><p class="note" id="cap5" style="margin:4px 0 0"></p><p class="note" id="r5"></p>
  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin:6px 0"><button class="btn alt" id="mute5">🔊 音樂：開</button><span class="note">每個電子通過音樂卡，響一個音。</span></div><div class="def hide" id="rxbox" style="font-size:14px"><b style="font-size:15px">反應式</b><p id="rx5"></p></div></div>
  <div class="card"><div id="flow5"></div>
- <div id="lab5" class="hide"><h3 id="lt5">把名稱放到電極上</h3><p class="note">先點名稱，再點電極。</p><div class="labels" id="l5"></div>
+ <div id="lab5" class="hide"><h3 id="lt5">把名稱放到電極上</h3><p class="note">先點名稱，再點電極。</p><p class="note" id="l5m" role="status" style="color:var(--cu);font-weight:700;margin:4px 0"></p><div class="labels" id="l5"></div>
  <div class="grid" style="margin:10px 0 0"><div class="drop" data-d="Zn"><b>鋅片</b><div id="dZn"></div></div><div class="drop" data-d="Cu"><b>銅片</b><div id="dCu"></div></div></div>
  <div style="margin-top:6px"><button class="btn alt" id="c5">清除重放</button></div><div id="fb5"></div></div></div></div>`;
  const draw=()=>{if(!$("f5"))return;const dis=mode==="dis";
@@ -463,7 +465,7 @@ ST.push({t:"④ 正負極 vs 陰陽極",render(m){
  animStart("f5",()=>({mode,load:mode==="dis"?"card":"source",flow:"on"}));
  $("c5").onclick=()=>{placed[mode]={};pick=null;$("fb5").innerHTML="";draw();};
  $("l5").onclick=e=>{const b=e.target.closest("[data-l]");if(!b)return;pick=+b.dataset.l;draw();};
- m.querySelectorAll(".drop").forEach(d=>d.onclick=()=>{if(pick==null)return;
+ m.querySelectorAll(".drop").forEach(d=>d.onclick=()=>{if(pick==null){$("l5m").textContent="請先點上面的一個名稱，再點電極。";return;}$("l5m").textContent="";
   if(ANS[mode][pick]===d.dataset.d){placed[mode][pick]=d.dataset.d;pick=null;$("fb5").innerHTML="";}
   else $("fb5").innerHTML=`<div class="fb hint"><b>再想想：</b><p>${pick<2?"正負極看電位：這個模式下，哪一片的電位比較低？":"陰陽極看反應：這個模式下，哪一片在失去電子（氧化）？看圖下方的反應式。"}</p></div>`;
   draw();
@@ -478,7 +480,7 @@ ST.push({t:"⑤ 電表與電動勢",render(m){
  m.innerHTML=`<div class="card"><h2>先認識數位電表（伏特計）</h2><p>數位電表有紅、黑兩個接頭，<b>讀數 ＝ 紅接頭那一端的電位 − 黑接頭那一端的電位</b>。它的<b>內電阻極大</b>，接上去幾乎沒有電流流過它，所以不會改變電路，只負責「看」兩點的電位差。</p></div>
  <div class="grid"><div class="card stick"><h2>把裝置接到兩極之間</h2>
  <div class="fig" style="min-height:400px"><svg id="f4" role="img" aria-label="鋅銅電池、數位電表與音樂卡"></svg></div>
- <p class="note" id="cap4" style="margin:4px 0 0"></p><div class="drop" id="zone" style="margin-top:6px"><b>拖到這裡（或先點裝置，再點這裡）</b><div id="onz"></div></div></div>
+ <p class="note" id="cap4" style="margin:4px 0 0"></p><div class="drop" id="zone" style="margin-top:6px"><b>拖到這裡（或先點裝置，再點這裡）</b><div id="onz"></div><p id="zm" role="status" style="color:var(--cu);font-weight:700;margin:4px 0 0"></p></div></div>
  <div class="card"><h3>裝置</h3><div class="chips" id="tray"><button class="chip" draggable="true" data-dev="meter">數位電表</button><button class="chip" draggable="true" data-dev="card">♪ 音樂卡</button></div>
  <div class="row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn alt" id="swap">交換電表的紅、黑接頭</button><button class="btn alt" id="mute">🔊 音樂：開</button></div>
  <p class="big" id="v4" style="font-size:30px;font-weight:900;margin:10px 0 0"></p><p class="note" id="n4"></p>
@@ -505,7 +507,7 @@ ST.push({t:"⑤ 電表與電動勢",render(m){
  const place=dev=>{if(dev==="meter")meter=true;if(dev==="card")card=true;pick=null;$("tray").querySelectorAll(".chip").forEach(c=>c.classList.remove("on"));draw();};
  $("tray").onclick=e=>{const b=e.target.closest("[data-dev]");if(!b)return;pick=b.dataset.dev;$("tray").querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b));};
  $("tray").addEventListener("dragstart",e=>{const b=e.target.closest("[data-dev]");if(b)e.dataTransfer.setData("text/plain",b.dataset.dev);});
- const z=$("zone");z.onclick=e=>{const o=e.target.closest("[data-off]");if(o){if(o.dataset.off==="meter")meter=false;else card=false;draw();return;}if(pick)place(pick);};
+ const z=$("zone");z.onclick=e=>{const o=e.target.closest("[data-off]");if(o){if(o.dataset.off==="meter")meter=false;else card=false;draw();return;}if(pick){$("zm").textContent="";place(pick);}else $("zm").textContent="請先點一個裝置（數位電表或音樂卡），再點這裡。";};
  z.addEventListener("dragover",e=>e.preventDefault());z.addEventListener("drop",e=>{e.preventDefault();place(e.dataTransfer.getData("text/plain"));});
  $("swap").onclick=()=>{rev=!rev;draw();};
  $("mute").onclick=()=>{SND.muted=!SND.muted;$("mute").textContent=SND.muted?"🔇 音樂：關":"🔊 音樂：開";};$("mute").textContent=SND.muted?"🔇 音樂：關":"🔊 音樂：開";
